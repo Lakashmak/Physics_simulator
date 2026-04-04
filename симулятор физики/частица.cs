@@ -119,13 +119,13 @@ namespace симулятор_физики
 			}
 		}
 		
-		public void Движ(int H, int W, double c,double ускорение)
+		public void Движ(double c,double ускорение)
 		{
 			скоростьX*=ускорение;
 			скоростьY*=ускорение;
 			if(диаметор != 2)
 			{
-				if(!скоросветность && c*В > 0)
+				if(!скоросветность && c > 0)
 				{
 					if(диаметор == 5)
 					{
@@ -134,7 +134,7 @@ namespace симулятор_физики
 						c=10;
 					}
 					double Vec = Math.Pow(Math.Pow(скоростьX,2)+Math.Pow(скоростьY,2),1.0/2.0);
-					double V = (Vec*c*В)/(Vec+c*В);
+					double V = (Vec*c)/(Vec+c);
 					double Vx = скоростьX/Vec;
 					double Vy = скоростьY/Vec;
 					if(Vec != 0)
@@ -143,7 +143,7 @@ namespace симулятор_физики
 						y+=V*Vy;
 					}
 				}
-				if(!скоросветность && c*В < 0)
+				if(!скоросветность && c < 0)
 				{
 					if(диаметор == 5)
 					{
@@ -152,7 +152,7 @@ namespace симулятор_физики
 						c=10;
 					}
 					double Vec = Math.Pow(Math.Pow(скоростьX,2)+Math.Pow(скоростьY,2),1.0/2.0);
-					double V = (Vec*c*В)/(Vec-c*В);
+					double V = (Vec*c)/(Vec-c);
 					double Vx = скоростьX/Vec;
 					double Vy = скоростьY/Vec;
 					if(Vec != 0)
@@ -168,55 +168,54 @@ namespace симулятор_физики
 				}
 			}
 			время-=1;
-			Draw(H,W);
 		}
 		
 		public void Цвет()
 		{
-			if(масса*В == 0)
+			if(масса == 0)
 			{
-				if(заряд*В < 0.01 && заряд*В > -0.01)
+				if(заряд < 0.01 && заряд > -0.01)
 				{
-					цвет.Color = Color.FromArgb(255,255,255,0);
+					цвет.Color = Color.FromArgb(255,255,255,255);
 				}
-				if(заряд*В > 0.01)
-				{
-					цвет.Color = Color.FromArgb(255,255,127,0);
-				}
-				if(заряд*В < -0.01)
-				{
-					цвет.Color = Color.FromArgb(255,191,255,0);
-				}
-				
-			}
-			if(масса*В > 0)
-			{
-				if(заряд*В < 0.01 && заряд*В > -0.01)
-				{
-					цвет.Color = Color.FromArgb(255,0,0,255);
-				}
-				if(заряд*В > 0.01)
+				if(заряд > 0.01)
 				{
 					цвет.Color = Color.FromArgb(255,255,0,0);
 				}
-				if(заряд*В < -0.01)
+				if(заряд < -0.01)
 				{
-					цвет.Color = Color.FromArgb(255,0,255,0);
+					цвет.Color = Color.FromArgb(255,0,255,127);
 				}
+				
 			}
-			if(масса*В < 0)
+			if(масса > 0)
 			{
-				if(заряд*В < 0.01 && заряд*В > -0.01)
+				if(заряд < 0.01 && заряд > -0.01)
 				{
-					цвет.Color = Color.FromArgb(255,0,0,0);
+					цвет.Color = Color.FromArgb(255,0,0,255);
 				}
-				if(заряд*В > 0.01)
+				if(заряд > 0.01)
 				{
 					цвет.Color = Color.FromArgb(255,255,0,255);
 				}
-				if(заряд*В < -0.01)
+				if(заряд < -0.01)
 				{
 					цвет.Color = Color.FromArgb(255,0,255,255);
+				}
+			}
+			if(масса < 0)
+			{
+				if(заряд < 0.01 && заряд > -0.01)
+				{
+					цвет.Color = Color.FromArgb(255,255,255,0);
+				}
+				if(заряд > 0.01)
+				{
+					цвет.Color = Color.FromArgb(255,255,127,0);
+				}
+				if(заряд < -0.01)
+				{
+					цвет.Color = Color.FromArgb(255,0,255,0);
 				}
 			}
 			if(диаметор == 5)

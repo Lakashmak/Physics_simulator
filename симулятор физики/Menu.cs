@@ -33,5 +33,10 @@ namespace симулятор_физики
 		{
 			Application.Exit();
 		}
+		void Button3Click(object sender, EventArgs e)
+		{
+			MainForm2 play = new MainForm2();
+			play.Show();
+		}
 	}
 }

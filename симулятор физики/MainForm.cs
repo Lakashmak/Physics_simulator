@@ -25,9 +25,12 @@ namespace симулятор_физики
 		List<частица> мнимыеЗ = new List<частица>();
 		double макскорость = 10;
 		double ускорение = 1;
+		double усквремя = 1;
 		int минчаст = 0;
 		int время = 1;
-		int врем = 1;
+		int времяизм = 1;
+		int кадр = 0;
+		int перкадр = 0;
 		bool закреплённость = false;
 		bool объединяемость = true;
 		bool выделяемость = false;
@@ -38,14 +41,18 @@ namespace симулятор_физики
 		bool пауза = false;
 		bool края = false;
 		bool поля = true;
+		bool перемотка = false;
 		int режим = 0;
+		int a = 0;
 		Random rnd = new Random();
+		Pen fon;
 		public MainForm()
 		{
 			InitializeComponent();
+			fon = new Pen(Color.FromArgb(16,0,0,0));
 			bitmap = new Bitmap(pictureBox1.Width,pictureBox1.Height);
 			gr = Graphics.FromImage(bitmap);
-			gr.Clear(Color.Black);
+			gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
 			pictureBox1.Image = bitmap;
 			timer1.Start();
 			timer2.Start();
@@ -54,7 +61,7 @@ namespace симулятор_физики
 		
 		void Timer1Tick(object sender, EventArgs e) //таймер с паузой
 		{
-			gr.Clear(Color.White);
+			gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
 			foreach(частица ч1 in мнимыеМ)
 			{
 				ч1.Draw(pictureBox1.Height,pictureBox1.Width);
@@ -63,6 +70,32 @@ namespace симулятор_физики
 			{
 				ч1.Draw(pictureBox1.Height,pictureBox1.Width);
 			}
+			if(усквремя > 1)
+			{
+				for(int i=1 ; i < Convert.ToInt32(усквремя) ; i++)
+				{
+					Расчёт();
+				}
+			}
+			Расчёт();
+			foreach(частица ч1 in список) //прорисовка
+			{
+				ч1.Draw(pictureBox1.Height,pictureBox1.Width);
+			}
+			pictureBox1.Image = bitmap;
+			Вычис();
+		}
+		
+		void Расчёт()
+		{
+			int a1 = a;
+			foreach(частица ч1 in список)
+			{
+				ч1.скоростьX*=времяизм*время;
+				ч1.скоростьY*=времяизм*время;
+			}
+			времяизм = время;
+			кадр+=времяизм;
 			foreach(частица ч1 in список) //расчёт взаимодействий
 			{
 				foreach(частица ч2 in список)
@@ -73,7 +106,7 @@ namespace симулятор_физики
 						if(R != 0)
 						{
 							double F = 0;
-							F = (ч1.масса*время)/Math.Pow(R,2);
+							F = (ч1.масса)/Math.Pow(R,2);
 							double Fx = F * ((ч1.x-ч2.x+x)/R);
 							double Fy = F * ((ч1.y-ч2.y+y)/R);
 							ч2.скоростьX+=Fx;
@@ -173,9 +206,43 @@ namespace симулятор_физики
 						for(int i4 = 5, x = 0, y = 0; i4 > 0; i4--)
 						{
 							double R = Math.Pow(Math.Pow((ч1.x-ч2.x+x),2)+Math.Pow((ч1.y-ч2.y+y),2),1.0/2.0);
+							if(R != 0)
+							{
+								double Fq = 0;
+								Fq = -16*ч1.масса/Math.Pow(R,3);
+								double Fx = Fq * ((ч1.x-ч2.x+x)/R);
+								double Fy = Fq * ((ч1.y-ч2.y+y)/R);
+								ч2.скоростьX+=Fx;
+								ч2.скоростьY+=Fy;
+								if(R<27.5)
+								{
+									if(время == 1)
+									{
+										double ckrX1=((2*R*R+1)*(ч1.скоростьX)+ч2.скоростьX)/(2*R*R+2);
+										double ckrX2=((2*R*R+1)*(ч2.скоростьX)+ч1.скоростьX)/(2*R*R+2);
+										double ckrY1=((2*R*R+1)*(ч1.скоростьY)+ч2.скоростьY)/(2*R*R+2);
+										double ckrY2=((2*R*R+1)*(ч2.скоростьY)+ч1.скоростьY)/(2*R*R+2);
+										ч2.скоростьX=ckrX2;
+										ч2.скоростьY=ckrY2;
+										ч1.скоростьX=ckrX1;
+										ч1.скоростьY=ckrY1;
+									}
+									if(время == -1)
+									{
+										double ckrX1=((2*R*R+2)*ч1.скоростьX-ч2.скоростьX)/(2*R*R+1);
+										double ckrX2=((2*R*R+2)*ч2.скоростьX-ч1.скоростьX)/(2*R*R+1);
+										double ckrY1=((2*R*R+2)*ч1.скоростьY-ч2.скоростьY)/(2*R*R+1);
+										double ckrY2=((2*R*R+2)*ч2.скоростьY-ч1.скоростьY)/(2*R*R+1);
+										ч2.скоростьX=ckrX2;
+										ч2.скоростьY=ckrY2;
+										ч1.скоростьX=ckrX1;
+										ч1.скоростьY=ckrY1;
+									}
+								}
+							}
 							if(R < 10 && i1 != i2 && ч1.диаметор == 10 && ч2.диаметор == 10)
 							{
-								if(ч1.упругость && ч2.упругость)
+								/*if(ч1.упругость && ч2.упругость)
 								{
 									if(ч1.масса != 0 || ч2.масса != 0) //расчёт импульсов
 									{
@@ -199,7 +266,7 @@ namespace симулятор_физики
 									ч1.y=yC+ 5*Ry-y;
 									ч2.x=xC- 5*Rx;
 									ч2.y=yC- 5*Ry;
-								}
+								}*/
 								if(разрежаемость) //передача заряда
 								{
 									ч1.заряд = (ч1.заряд + ч2.заряд)/2;
@@ -241,7 +308,7 @@ namespace симулятор_физики
 							double Vec2 = Math.Pow(Math.Pow(ч2.скоростьX,2)+Math.Pow(ч2.скоростьY,2),1.0/2.0);
 							double Vx2 = ч2.скоростьX/Vec2;
 							double Vy2 = ч2.скоростьY/Vec2;
-							if(R < 8 && i1 != i2 && ч1.диаметор == 10 && ч2.диаметор == 10)
+							if(R < (Math.Pow(Math.Pow(ч1.диаметор-ч2.диаметор,2),0.5)+3.5) && i1 != i2 && ч1.диаметор == 10 && ч2.диаметор == 10)
 							{
 								if(!ч1.скоросветность || !ч2.скоросветность)
 								{
@@ -293,10 +360,31 @@ namespace симулятор_физики
 			}
 			foreach(частица ч1 in список) //прорисовка
 			{
-				ч1.Движ(pictureBox1.Height,pictureBox1.Width,макскорость,ускорение);
+				ч1.Движ(макскорость,ускорение);
 			}
-			pictureBox1.Image = bitmap;
-			Вычис();
+			if(перемотка && кадр == перкадр)
+			{
+				пауза = true;
+				button8.Text = "запустить";
+				timer1.Stop();
+			}
+			if(время == 1 && перемотка && перкадр < кадр && a1==0)
+			{
+				время = -1;
+				button20.Text = "время назад";
+				усквремя = 1;
+				textBox14.Text=""+1;
+				timer1.Interval=1;
+			}
+			if(время == -1 && перемотка && перкадр > кадр && a1==0)
+			{
+				время = 1;
+				button20.Text = "время вперёд";
+				усквремя = 1;
+				textBox14.Text=""+1;
+				timer1.Interval=1;
+			}
+			if(a==a1)a=0;
 		}
 		
 		void PictureBox1MouseClick(object sender, MouseEventArgs e)
@@ -345,7 +433,7 @@ namespace симулятор_физики
 				список[a].x = pos.X;
 				список[a].y = pos.Y;
 			}
-			gr.Clear(Color.White);
+			gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
 			foreach(частица ч1 in список) //прорисовка
 			{
 				ч1.Draw(pictureBox1.Height,pictureBox1.Width);
@@ -363,7 +451,7 @@ namespace симулятор_физики
 			{
 				список.Add(new частица(gr,pos.X,pos.Y,0,0,Convert.ToDouble(textBox1.Text),10*Convert.ToDouble(textBox2.Text),Convert.ToDouble(textBox4.Text),2,упругость,скоросветность,время));
 			}
-			gr.Clear(Color.White);
+			gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
 			foreach(частица ч1 in список) //прорисовка
 			{
 				ч1.Draw(pictureBox1.Height,pictureBox1.Width);
@@ -392,7 +480,7 @@ namespace симулятор_физики
 			{
 				список.RemoveAt(a);
 			}
-			gr.Clear(Color.White);
+			gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
 			foreach(частица ч1 in список) //прорисовка
 			{
 				ч1.Draw(pictureBox1.Height,pictureBox1.Width);
@@ -409,8 +497,10 @@ namespace симулятор_физики
 		
 		void Button2Click(object sender, EventArgs e) //очистка
 		{
-			список.Clear();
+			кадр=0;
 			gr.Clear(Color.White);
+			список.Clear();
+			gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
 			pictureBox1.Image = bitmap;
 			Вычис();
 		}
@@ -471,7 +561,7 @@ namespace симулятор_физики
 					}
 				}
 			}
-			gr.Clear(Color.White);
+			gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
 			foreach(частица ч1 in список) //прорисовка
 			{
 				ч1.Draw(pictureBox1.Height,pictureBox1.Width);
@@ -529,6 +619,7 @@ namespace симулятор_физики
 			if(Vmin == -1)Vmin = 0;
 			Мср = Мо/i;
 			Зср = Зо/i;
+			label15.Text = "кадр: "+кадр;
 			label10.Text = "масса\nобщяя: "+ Мо +"\nсредняя: "+ Мср +"\nмаксимальная: "+ Мax +"\nминимальная: "+ Мin +"\nположительная: "+ Мпо +"\nотрицательная: "+ Мот;
 			label11.Text = "заряд\nобщий: "+ Зо/10 +"\nсредний: "+ Зср/10 +"\nмаксимальный: "+ Зmax/10 +"\nминимальный: "+ Зmin/10 +"\nположительный: "+ Зпо/10 +"\nотрицательный: "+ Зот/10;
 			label13.Text = "скорость\nобъщяя: "+ Vec +"\nсредняя: "+ Vec/i +"\nмакс: "+ Vmax +"\nмин: "+ Vmin +"\nср X: "+ Vx/i +"\nср Y: "+ Vy/i;
@@ -569,6 +660,7 @@ namespace симулятор_физики
 		
 		void Button8Click(object sender, EventArgs e) //к. пауза
 		{
+			перемотка = false;
 			int i = 0;
 			if(пауза == true)
 			{
@@ -621,7 +713,7 @@ namespace симулятор_физики
 					список.Add(new частица(gr,x,y,0,0,Convert.ToDouble(textBox1.Text),10*Convert.ToDouble(textBox2.Text),Convert.ToDouble(textBox4.Text),10,упругость,скоросветность,время));
 				}
 			}
-			gr.Clear(Color.White);
+			gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
 			foreach(частица ч1 in список) //прорисовка
 			{
 				ч1.Draw(pictureBox1.Height,pictureBox1.Width);
@@ -653,7 +745,7 @@ namespace симулятор_физики
 			int x = rnd.Next(0,pictureBox1.Width);
 			int y = rnd.Next(0,pictureBox1.Height);
 			список.Add(new частица(gr,x,y,0,0,Мо,Зо,Convert.ToDouble(textBox4.Text),10,упругость,скоросветность,время));
-			gr.Clear(Color.White);
+			gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
 			foreach(частица ч1 in список) //прорисовка
 			{
 				ч1.Draw(pictureBox1.Height,pictureBox1.Width);
@@ -760,7 +852,7 @@ namespace симулятор_физики
 			int x = rnd.Next(0,pictureBox1.Width);
 			int y = rnd.Next(0,pictureBox1.Height);
 			список.Add(new частица(gr,x,y,0,0,Мо,0,Convert.ToDouble(textBox4.Text),10,упругость,скоросветность,время));
-			gr.Clear(Color.White);
+			gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
 			foreach(частица ч1 in список)
 			{
 				ч1.Draw(pictureBox1.Height,pictureBox1.Width);
@@ -779,7 +871,7 @@ namespace симулятор_физики
 			int x = rnd.Next(0,pictureBox1.Width);
 			int y = rnd.Next(0,pictureBox1.Height);
 			список.Add(new частица(gr,x,y,0,0,0,Зо,Convert.ToDouble(textBox4.Text),10,упругость,скоросветность,время));
-			gr.Clear(Color.White);
+			gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
 			foreach(частица ч1 in список)
 			{
 				ч1.Draw(pictureBox1.Height,pictureBox1.Width);
@@ -802,34 +894,6 @@ namespace симулятор_физики
 				время = 1;
 				button20.Text = "время вперёд";
 			}
-			foreach(частица ч1 in список)
-			{
-				ч1.В = время;
-				ч1.Цвет();
-			}
-		}
-		
-		void Button21Click(object sender, EventArgs e) //выключение времяни
-		{
-			int i = 0;
-			if(врем == 1)
-			{
-				врем = -1;
-				button21.Text = "время выкл.";
-				i = 1;
-			}
-			if(врем == -1 && i == 0)
-			{
-				врем = 1;
-				button21.Text = "время вкл.";
-				время = 1;
-				button20.Text = "время вперёд";
-				foreach(частица ч1 in список)
-				{
-					ч1.В = время;
-					ч1.Цвет();
-				}
-			}
 		}
 		void AddMinm() //заполнение полей
 		{
@@ -846,29 +910,9 @@ namespace симулятор_физики
 		void Timer2Tick(object sender, EventArgs e) //таймер без паузы
 		{
 			int i = 0;
-			if(врем == -1)
-			{
-				int i2 = 0;
-				if(время == 1)
-				{
-					время = -1;
-					button20.Text = "время назад";
-					i2 = 1;
-				}
-				if(время == -1 && i2 == 0)
-				{
-					время = 1;
-					button20.Text = "время вперёд";
-				}
-				foreach(частица ч1 in список)
-				{
-					ч1.В = время;
-					ч1.Цвет();
-				}
-			}
 			for(int i1 = 0; i1 < 1; i1++)
 			{
-				gr.Clear(Color.White);
+				gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
 				foreach(частица ч1 in список)
 				{
 					foreach(частица ч2 in мнимыеМ) //расчёт прорисовки гравитационного поля
@@ -957,7 +1001,8 @@ namespace симулятор_физики
 						ч1.скоростьX=0;
 						ч1.скоростьY=0;
 					}
-					ч1.Движ(pictureBox1.Height,pictureBox1.Width,макскорость,ускорение);
+					ч1.Движ(макскорость,ускорение);
+					ч1.Draw(pictureBox1.Height,pictureBox1.Width);
 				}
 				foreach(частица ч1 in мнимыеЗ) //телепортация фотэлонов
 				{
@@ -970,7 +1015,8 @@ namespace симулятор_физики
 						ч1.скоростьX=0;
 						ч1.скоростьY=0;
 					}
-					ч1.Движ(pictureBox1.Height,pictureBox1.Width,макскорость,ускорение);
+					ч1.Движ(макскорость,ускорение);
+					ч1.Draw(pictureBox1.Height,pictureBox1.Width);
 				}
 				foreach(частица ч1 in список) //автодобовление частиц
 				{
@@ -1021,6 +1067,48 @@ namespace симулятор_физики
 		void Button22Click(object sender, EventArgs e)
 		{
 			ускорение=Convert.ToDouble(textBox12.Text);
+		}
+		void Button21Click(object sender, EventArgs e)
+		{
+			a=1;
+			перемотка = true;
+			перкадр = Convert.ToInt32(textBox13.Text);
+			if(перкадр < кадр)
+			{
+				время = -1;
+				button20.Text = "время назад";
+				пауза = false;
+				button8.Text = "пауза";
+				timer1.Start();
+			}
+			if(перкадр > кадр)
+			{
+				время = 1;
+				button20.Text = "время вперёд";
+				пауза = false;
+				button8.Text = "пауза";
+				timer1.Start();
+			}
+			if(перкадр == кадр)
+			{
+				пауза = true;
+				button8.Text = "запустить";
+				timer1.Stop();
+			}
+		}
+		void Button23Click(object sender, EventArgs e)
+		{
+			усквремя = Convert.ToDouble(textBox14.Text);
+			if(усквремя < 1)
+			{
+				timer1.Interval=Convert.ToInt32(1/усквремя);
+				textBox14.Text=""+(1/Convert.ToDouble(Convert.ToInt32(1/усквремя)));
+			}
+			else
+			{
+				textBox14.Text=""+Convert.ToInt32(усквремя);
+				timer1.Interval=1;
+			}
 		}
 	}
 }

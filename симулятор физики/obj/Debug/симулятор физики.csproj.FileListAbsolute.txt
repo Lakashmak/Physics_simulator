@@ -14,11 +14,12 @@ E:\Програмирывание\С#\SharpDevelop Projects\симулятор �
 E:\Програмирывание\С#\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор физики.csproj.GenerateResource.Cache
 E:\Програмирывание\С#\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор физики.exe
 E:\Програмирывание\С#\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор физики.pdb
-C:\Users\Сергеич\Documents\SharpDevelop Projects\симулятор физики\симулятор физики\bin\Debug\симулятор физики.exe
-C:\Users\Сергеич\Documents\SharpDevelop Projects\симулятор физики\симулятор физики\bin\Debug\симулятор физики.pdb
-C:\Users\Сергеич\Documents\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор физики.csprojResolveAssemblyReference.cache
-C:\Users\Сергеич\Documents\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор_физики.MainForm.resources
-C:\Users\Сергеич\Documents\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор_физики.Menu.resources
-C:\Users\Сергеич\Documents\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор физики.csproj.GenerateResource.Cache
-C:\Users\Сергеич\Documents\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор физики.exe
-C:\Users\Сергеич\Documents\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор физики.pdb
+D:\Програмирывание\С#\SharpDevelop Projects\симулятор физики\симулятор физики\bin\Debug\симулятор физики.exe
+D:\Програмирывание\С#\SharpDevelop Projects\симулятор физики\симулятор физики\bin\Debug\симулятор физики.pdb
+D:\Програмирывание\С#\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор физики.csprojResolveAssemblyReference.cache
+D:\Програмирывание\С#\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор_физики.MainForm.resources
+D:\Програмирывание\С#\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор_физики.Menu.resources
+D:\Програмирывание\С#\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор физики.csproj.GenerateResource.Cache
+D:\Програмирывание\С#\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор физики.exe
+D:\Програмирывание\С#\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор физики.pdb
+E:\Програмирывание\С#\SharpDevelop Projects\симулятор физики\симулятор физики\obj\Debug\симулятор_физики.MainForm2.resources
