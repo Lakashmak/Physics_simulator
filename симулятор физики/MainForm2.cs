@@ -186,5 +186,10 @@ namespace симулятор_физики
 			if (clickMode) button5.Text = "добавить";
 			else button5.Text = "присвоить";
 		}
+
+        private void button6_Click(object sender, EventArgs e)
+        {
+			foreach (волна w in list) w.speedZ *= -1;
+		}
     }
 }
