@@ -102,7 +102,7 @@ namespace симулятор_физики
 			ColorDef();
 		}
 
-		public void Draw(Graphics gr, double xc, double yc, double k, int wc, int hc, bool ColorMode) //отрисовка частицы
+		public void Draw(Graphics gr, double xc, double yc, double k, int wc, int hc, int ColorMode) //отрисовка частицы
 		{
 			//if (x > (2 * wc) || x < (-1 * wc)) x = wc / 2;
 			//if (y > (2 * hc) || y < (-1 * hc)) y = hc / 2;
@@ -118,29 +118,31 @@ namespace симулятор_физики
 					{
 						if (diameter == 0)
 						{
-							if (ColorMode) gr.FillEllipse(color2.Brush, (float)((x - width / 2 - xc) / k + wc / 2), (float)((y - height / 2 - yc) / k + hc / 2), (float)(width / k + 1.5), (float)(height / k + 1.5));
+							if (ColorMode == 2) gr.FillEllipse(color2.Brush, (float)((x - width / 2 - xc) / k + wc / 2), (float)((y - height / 2 - yc) / k + hc / 2), (float)(width / k + 1.5), (float)(height / k + 1.5));
 							else gr.FillEllipse(color.Brush, (float)((x - width / 2 - xc) / k + wc / 2), (float)((y - height / 2 - yc) / k + hc / 2), (float)(width / k + 1.5), (float)(height / k + 1.5));
 						}
-					}
-					if (diameter == 10 || diameter == 2)
-					{
-						gr.FillEllipse(color3.Brush, (float)((x - width / 2 - xc) / k + wc / 2), (float)((y - height / 2 - yc) / k + hc / 2), (float)(width / k + 1.5), (float)(height / k + 1.5));
-						/*area = new RectangleF(Convert.ToInt32(x + W) - (diameter / 2), Convert.ToInt32(y) - (diameter / 2), diameter, diameter);
-						gr.FillEllipse(color.Brush, area);
-						area = new RectangleF(Convert.ToInt32(x - W) - (diameter / 2), Convert.ToInt32(y) - (diameter / 2), diameter, diameter);
-						gr.FillEllipse(color.Brush, area);
-						area = new RectangleF(Convert.ToInt32(x) - (diameter / 2), Convert.ToInt32(y + H) - (diameter / 2), diameter, diameter);
-						gr.FillEllipse(color.Brush, area);
-						area = new RectangleF(Convert.ToInt32(x) - (diameter / 2), Convert.ToInt32(y - H) - (diameter / 2), diameter, diameter);
-						gr.FillEllipse(color.Brush, area);
-						area = new RectangleF(Convert.ToInt32(x + W) - (diameter / 2), Convert.ToInt32(y + H) - (diameter / 2), diameter, diameter);
-						gr.FillEllipse(color.Brush, area);
-						area = new RectangleF(Convert.ToInt32(x + W) - (diameter / 2), Convert.ToInt32(y - H) - (diameter / 2), diameter, diameter);
-						gr.FillEllipse(color.Brush, area);
-						area = new RectangleF(Convert.ToInt32(x - W) - (diameter / 2), Convert.ToInt32(y + H) - (diameter / 2), diameter, diameter);
-						gr.FillEllipse(color.Brush, area);
-						area = new RectangleF(Convert.ToInt32(x - W) - (diameter / 2), Convert.ToInt32(y - H) - (diameter / 2), diameter, diameter);
-						gr.FillEllipse(color.Brush, area);*/
+						if (diameter == 10 || diameter == 2)
+						{
+							if (ColorMode == 0) gr.FillEllipse(color3.Brush, (float)((x - width / 2 - xc) / k + wc / 2), (float)((y - height / 2 - yc) / k + hc / 2), (float)(width / k + 1.5), (float)(height / k + 1.5));
+							if (ColorMode == 1) gr.FillEllipse(color .Brush, (float)((x - width / 2 - xc) / k + wc / 2), (float)((y - height / 2 - yc) / k + hc / 2), (float)(width / k + 1.5), (float)(height / k + 1.5));
+							if (ColorMode == 2) gr.FillEllipse(color2.Brush, (float)((x - width / 2 - xc) / k + wc / 2), (float)((y - height / 2 - yc) / k + hc / 2), (float)(width / k + 1.5), (float)(height / k + 1.5));
+							/*area = new RectangleF(Convert.ToInt32(x + W) - (diameter / 2), Convert.ToInt32(y) - (diameter / 2), diameter, diameter);
+							gr.FillEllipse(color.Brush, area);
+							area = new RectangleF(Convert.ToInt32(x - W) - (diameter / 2), Convert.ToInt32(y) - (diameter / 2), diameter, diameter);
+							gr.FillEllipse(color.Brush, area);
+							area = new RectangleF(Convert.ToInt32(x) - (diameter / 2), Convert.ToInt32(y + H) - (diameter / 2), diameter, diameter);
+							gr.FillEllipse(color.Brush, area);
+							area = new RectangleF(Convert.ToInt32(x) - (diameter / 2), Convert.ToInt32(y - H) - (diameter / 2), diameter, diameter);
+							gr.FillEllipse(color.Brush, area);
+							area = new RectangleF(Convert.ToInt32(x + W) - (diameter / 2), Convert.ToInt32(y + H) - (diameter / 2), diameter, diameter);
+							gr.FillEllipse(color.Brush, area);
+							area = new RectangleF(Convert.ToInt32(x + W) - (diameter / 2), Convert.ToInt32(y - H) - (diameter / 2), diameter, diameter);
+							gr.FillEllipse(color.Brush, area);
+							area = new RectangleF(Convert.ToInt32(x - W) - (diameter / 2), Convert.ToInt32(y + H) - (diameter / 2), diameter, diameter);
+							gr.FillEllipse(color.Brush, area);
+							area = new RectangleF(Convert.ToInt32(x - W) - (diameter / 2), Convert.ToInt32(y - H) - (diameter / 2), diameter, diameter);
+							gr.FillEllipse(color.Brush, area);*/
+						}
 					}
 
 					double Vec = Math.Pow(Math.Pow(vX, 2) + Math.Pow(vY, 2), 1.0 / 2.0);
@@ -177,7 +179,7 @@ namespace симулятор_физики
 			svY = vY;
 		}*/
 
-		public void Move(double c, double acceleration) //движение частицы
+		public void Move(double c, double acceleration, double speedTime) //движение частицы
 		{
 			vX *= acceleration;
 			vY *= acceleration;
@@ -228,7 +230,7 @@ namespace симулятор_физики
 					y += vY * directionTime;
 				}
 			}
-			time -= 1;
+			time -= speedTime;
 		}
 
 		public void ColorDef()

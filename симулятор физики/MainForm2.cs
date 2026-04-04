@@ -11,10 +11,12 @@ namespace симулятор_физики
 		Bitmap bitmap;
 		Pen background;
 		int SizeCell = 10;
-		bool pause = false;
-		bool grid = false;
-		bool mode = true;
+		bool pause = false; //пауза
+		bool grid = false; //отображение сетки
+		bool mode = true; //режим отображения
+		bool clickMode = false; //режим нажатия
 		List<волна> list = new List<волна>();
+
 		public MainForm2()
 		{
 			InitializeComponent();
@@ -28,6 +30,7 @@ namespace симулятор_физики
 			timer1.Start();
 			timer2.Start();
 		}
+
 		void Timer1Tick(object sender, EventArgs e)
 		{
 			for(int i = 0 ; i < pictureBox1.Height ; i += SizeCell)
@@ -54,20 +57,17 @@ namespace симулятор_физики
 						if(d < 0)d+=(pictureBox1.Width/SizeCell)*(pictureBox1.Height/SizeCell);
 					}
 					int k = 4;
-					list[n].speedZ += (list[w].z-list[n].z)/k;
-					list[n].speedZ += (list[a].z-list[n].z)/k;
-					list[n].speedZ += (list[s].z-list[n].z)/k;
-					list[n].speedZ += (list[d].z-list[n].z)/k;
+					if (list[w].k >= 0.25 && list[n].k >= 0.25) list[n].speedZ += (list[w].z - list[n].z) / (list[w].k + list[n].k) / k;
+					if (list[a].k >= 0.25 && list[n].k >= 0.25) list[n].speedZ += (list[a].z - list[n].z) / (list[a].k + list[n].k) / k;
+					if (list[s].k >= 0.25 && list[n].k >= 0.25) list[n].speedZ += (list[s].z - list[n].z) / (list[s].k + list[n].k) / k;
+					if (list[d].k >= 0.25 && list[n].k >= 0.25) list[n].speedZ += (list[d].z - list[n].z) / (list[d].k + list[n].k) / k;
 					list[n].Dz = (list[w].z-list[n].z)/100;
 					list[n].Dz += (list[a].z-list[n].z)/100;
 					list[n].Dz += (list[s].z-list[n].z)/100;
 					list[n].Dz += (list[d].z-list[n].z)/100;
 				}
 			}
-			foreach(волна ч1 in list)
-			{
-				ч1.Move(mode);
-			}
+			foreach(волна w in list) w.Move(mode);
 			pictureBox1.Image = bitmap;
 		}
 		
@@ -84,27 +84,59 @@ namespace симулятор_физики
 				}
 			}
 			label1.Text ="Колличество Клеток: "+n;
-			foreach(волна ч1 in list)
+			foreach(волна w in list)
 			{
-				if(grid)ч1.SizeCell = SizeCell - 1;
-				else ч1.SizeCell = SizeCell;
+				if(grid) w.SizeCell = SizeCell - 1;
+				else w.SizeCell = SizeCell;
 			}
 		}
+
 		void PictureBox1MouseClick(object sender, MouseEventArgs e)
 		{
 			if(e.Button == System.Windows.Forms.MouseButtons.Left)
 			{
-				int n = Convert.ToInt32(Convert.ToDouble(e.X-e.X%SizeCell)/SizeCell) + pictureBox1.Width/SizeCell * Convert.ToInt32(Convert.ToDouble(e.Y-e.Y%SizeCell)/SizeCell);
-				list[n].z=2550 * Convert.ToDouble(textBox2.Text);
-				list[n].speedZ=2550 * Convert.ToDouble(textBox3.Text);
+				int n = Convert.ToInt32(Convert.ToDouble(e.X - e.X % SizeCell) / SizeCell) + pictureBox1.Width / SizeCell * Convert.ToInt32(Convert.ToDouble(e.Y - e.Y % SizeCell) / SizeCell);
+				if (!clickMode)
+				{
+					list[n].z = 2550 * Convert.ToDouble(textBox2.Text);
+					list[n].speedZ = 2550 * Convert.ToDouble(textBox3.Text);
+					list[n].k = Convert.ToDouble(textBox4.Text);
+				}
+				else
+				{
+					list[n].z += 2550 * Convert.ToDouble(textBox2.Text);
+					list[n].speedZ += 2550 * Convert.ToDouble(textBox3.Text);
+					if (Convert.ToDouble(textBox4.Text) >= 0) list[n].k += Convert.ToDouble(textBox4.Text);
+				}
 			}
 		}
+		private void pictureBox1_MouseMove(object sender, MouseEventArgs e)
+		{
+			if (e.Button == System.Windows.Forms.MouseButtons.Left)
+			{
+				int n = Convert.ToInt32(Convert.ToDouble(e.X - e.X % SizeCell) / SizeCell) + pictureBox1.Width / SizeCell * Convert.ToInt32(Convert.ToDouble(e.Y - e.Y % SizeCell) / SizeCell);
+				if (!clickMode)
+				{
+					list[n].z = 2550 * Convert.ToDouble(textBox2.Text);
+					list[n].speedZ = 2550 * Convert.ToDouble(textBox3.Text);
+					list[n].k = Convert.ToDouble(textBox4.Text);
+				}
+				else
+				{
+					list[n].z += 2550 * Convert.ToDouble(textBox2.Text);
+					list[n].speedZ += 2550 * Convert.ToDouble(textBox3.Text);
+					if (Convert.ToDouble(textBox4.Text) >= 0) list[n].k += Convert.ToDouble(textBox4.Text);
+				}
+			}
+		}
+
 		void Button1Click(object sender, EventArgs e)
 		{
 			SizeCell = Convert.ToInt32(textBox1.Text);
 			list.Clear();
 			Add();
 		}
+
 		void Button2Click(object sender, EventArgs e)
 		{
 			pause = !pause;
@@ -121,19 +153,16 @@ namespace симулятор_физики
 		}
 		void Timer2Tick(object sender, EventArgs e)
 		{
-			foreach(волна ч1 in list)
-			{
-				ч1.Draw(mode);
-			}
+			foreach(волна w in list) w.Draw(mode);
 			pictureBox1.Image = bitmap;
 		}
 		void Button3Click(object sender, EventArgs e)
 		{
 			grid = !grid;
-			foreach(волна ч1 in list)
+			foreach(волна w in list)
 			{
-				if(grid)ч1.SizeCell = SizeCell - 1;
-				else ч1.SizeCell = SizeCell;
+				if(grid) w.SizeCell = SizeCell - 1;
+				else w.SizeCell = SizeCell;
 			}
 			gr.Clear(background.Color);
 		}
@@ -143,12 +172,19 @@ namespace симулятор_физики
 			mode = !mode;
 			if (mode) background.Color = Color.FromArgb(255, 0, 0, 0);
 			else background.Color = Color.FromArgb(255, 127, 127, 127);
-			foreach (волна ч1 in list)
+			foreach (волна w in list)
 			{
-				if (grid) ч1.SizeCell = SizeCell - 1;
-				else ч1.SizeCell = SizeCell;
+				if (grid) w.SizeCell = SizeCell - 1;
+				else w.SizeCell = SizeCell;
 			}
 			gr.Clear(background.Color);
+		}
+
+        private void button5_Click(object sender, EventArgs e)
+        {
+			clickMode = !clickMode;
+			if (clickMode) button5.Text = "добавить";
+			else button5.Text = "присвоить";
 		}
     }
 }

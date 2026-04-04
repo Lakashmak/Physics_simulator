@@ -15,30 +15,31 @@ namespace симулятор_физики
 		List<Particle> particles = new List<Particle>(); //массив частиц
 		List<Particle> padd = new List<Particle>();      //массив добавляемых частиц
 		List<Particle> clusters = new List<Particle>();  //массив выделений скоплений
-		List<Particle> imaginaryM = new List<Particle>(); //массив минимых частиц гравитационного поля
-		List<Particle> imaginaryC = new List<Particle>(); //массив минимых частиц электромагнитного поля
+		//List<Particle> imaginaryM = new List<Particle>(); //массив минимых частиц гравитационного поля
+		//List<Particle> imaginaryC = new List<Particle>(); //массив минимых частиц электромагнитного поля
 		double maxSpeed = 10;                           //максимальная скорось частиц
 		double acceleration = 1;                        //ускорение по направлению движения
 		double timeAccel = 1;                           //ускорение течения времяни
 		int minParticles = 0;                           //минимум частиц
 		int directionTime1 = 1;                         //направление времени в текущем кадре
 		int directionTime2 = 1;                         //направление времени в предидущем кадре
-		int frame = 0;                                  //номер кадра
+		double frame = 0;                               //номер кадра
 		int frameRewind = 0;                            //кадр на который нужно перемотать
 		bool fixedness = false;                         //режим спавна "закреплённые"
 		bool mergerPossibility = true;                  //объединяемость частиц
 		bool relеase = false;                           //выделяемость
 		bool throughputCharge = false;                  //обмен зарядом между Particleми
 		bool randomness = false;                        //режим спавна "рандомные"
-		bool springiness = false;                        //режим спавна "урпугая"
+		bool springiness = false;                       //режим спавна "урпугая"
 		bool speedLight = false;                        //режим спавна "световая"
 		bool pause = false;                             //пауза
-		bool edges = false;                             //режим краёв
-		bool fields = false;                            //отоброжение полей
+		//bool edges = false;                             //режим краёв
+		//bool fields = false;                            //отоброжение полей
 		bool rewind = false;                            //перемотка
 		bool repulsion = true;                          //отталкивание
 		bool gravity = true;                            //гравитация
 		bool electromagnetism = true;                   //электромагнетизм
+		bool cooling = true;							//остывание
 		int mode = 0;                                   //режим нажатия
 		int a = 0;
 		Random rnd = new Random();
@@ -50,7 +51,7 @@ namespace симулятор_физики
 		Pen pen;       //инструменты для рисования
 		//Bitmap bitmap; //инструменты для рисования
 		
-		int Lx, Ly, //кординаты нажития на экран
+		int	   Lx, Ly, //кординаты нажития на экран
 			   eX, eY; //предидущие кординаты курсора
 		double dx, dy; //изменение кординат нажития на экран
 		double x, y,        //положения камеры
@@ -66,11 +67,11 @@ namespace симулятор_физики
 		bool menu = false;             //открытость настроек
 		bool trackingMode = false;     //режим отслеживания скоплений
 		bool addMode = false;          //режим добавления
-		bool ColorMode = true;         //цветовой режим
+		int ColorMode = 0;			   //цветовой режим
 		bool RndColorMode = false;     //разность цветов частиц добавляемого скопления
 		bool VilocityMode = true;      //скоростной режим спавна
 		bool trackingVisible = true;   //отображение выделений
-		int button3X, button3Y; //кординаты кнопки "удалить"
+		Point button03Loc;	//кординаты кнопки "удалить"
 
 		//запуск программы
 		public MainForm3()
@@ -88,8 +89,7 @@ namespace симулятор_физики
 			DefIns();
 
 			this.MouseWheel += new MouseEventHandler(this.Form1_MouseWhel); //событие вращения колёсика мыши
-			button3X = this.Width - button03.Location.X;  //кординаты кнопки "удалить"
-			button3Y = this.Height - button03.Location.Y; //кординаты кнопки "удалить"
+			button03Loc = new Point(this.Width - button03.Left - button03.Width, button03.Top);  //кординаты кнопки "удалить"
 			x = 0;  //выставление начальных значений
 			y = 0;  //выставление начальных значений
 			k = 1;  //выставление начальных значений
@@ -112,17 +112,19 @@ namespace симулятор_физики
 			label03.BackColor = Color.Transparent; //добавление прозрачности надписям
 		} //MainForm()
 
-		//управление
+//управление -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 		void MainFormLoad(object sender, EventArgs e)
 		{
+			button03Loc = new Point(this.Width - button03.Left - button03.Width, button03.Top);
 			Controls.Remove(this.button03); //удаление кнопки "удалить"
 		} //MainFormLoad()
 
 		//события
 		void MainFormSizeChanged(object sender, EventArgs e) //изменение размера окна
 		{
-			if (pictureBox1.Width > 1 && pictureBox1.Height > 1)
+			pictureBox1.Width = this.Width - 508;
+			if (pictureBox1.Width > 0 && pictureBox1.Height > 0)
 			{
 				bitmap = new Bitmap(pictureBox1.Width, pictureBox1.Height);
 				gr = Graphics.FromImage(bitmap);
@@ -131,9 +133,28 @@ namespace симулятор_физики
 
 		void Form1_MouseWhel(object sender, MouseEventArgs e) //вращение колёсика мыши
 		{
+			bool GroupBox_MouseWhel = false;
+			try { foreach (GroupBox obj in Controls) if (sender.Equals(obj))
+			{
+				GroupBox_MouseWhel = true;
+				int maxTop = obj.Controls[0].Top, minTop = obj.Controls[0].Top;
+				for (int i = 0; i < obj.Controls.Count; i++)
+				{
+					if (obj.Controls[i].Top + obj.Controls[i].Height > maxTop) maxTop = obj.Controls[i].Top + obj.Controls[i].Height;
+					if (obj.Controls[i].Top < minTop) minTop = obj.Controls[i].Top;
+				}
+				for (int i = 0; i < obj.Controls.Count; i++)
+				{
+					if (e.Delta > 0) { if ((minTop <= 10 && !obj.Equals(groupBox4)) || (minTop <= 20 && obj.Equals(groupBox4))) obj.Controls[i].Top += 10; }
+					else if (maxTop >= obj.Height) obj.Controls[i].Top -= 10;
+				}
+			}} catch { }
+			int Delta = e.Delta;
+			if (GroupBox_MouseWhel) Delta = -Delta;
+
 			if (label02.Visible && e.Location.X > label02.Location.X && e.Location.X < label02.Location.X + label02.Width && e.Location.Y > label02.Location.Y && e.Location.Y < label02.Location.Y + label02.Height)
 			{ //изменение скорости времени
-				if (e.Delta > 0)
+				if (Delta > 0)
 				{
 					mul *= 1.35;
 					foreach (Particle p in particles) { p.vX *= Math.Sqrt(1.35); p.vY *= Math.Sqrt(1.35); }
@@ -146,19 +167,19 @@ namespace симулятор_физики
 			}
 			else if (padd.Count != 0) //изменение скорости изменения скорости добавляемой частицы или скопления
 			{
-				if (e.Delta > 0) dv *= 1.35;
+				if (Delta > 0) dv *= 1.35;
 				else if (dv > 0.0001) dv /= 1.35;
 				Draw();
 			}
 			else if (menu && addMode) //изменение размера курсора
 			{
-				if (e.Delta > 0) r *= 1.35;
+				if (Delta > 0) r *= 1.35;
 				else if (r > 0.0001) r /= 1.35;
 				Draw();
 			}
 			else //изменение мастаба
 			{
-				if (e.Delta < 0) sk *= 1.35;
+				if (Delta < 0) sk *= 1.35;
 				else if (sk > 0.0001) sk /= 1.35;
 				Draw();
 			}
@@ -187,8 +208,8 @@ namespace симулятор_физики
 							if (RndColorMode) pen.Color = Color.FromArgb(rnd.Next(0, 256), rnd.Next(0, 256), rnd.Next(0, 256));
 							double lx = (Lx - pictureBox1.Width / 2) * k + x;
 							double ly = (Ly - pictureBox1.Height / 2) * k + y;
-							double px = rnd.Next(1000 * Convert.ToInt32((lx - r) / sk), 1000 * Convert.ToInt32((lx + r) / sk) + 1) / 1000;
-							double py = rnd.Next(1000 * Convert.ToInt32((ly - r) / sk), 1000 * Convert.ToInt32((ly + r) / sk) + 1) / 1000;
+							double px = rnd.Next(1000 * Convert.ToInt32((lx - r)), 1000 * Convert.ToInt32((lx + r)) + 1) / 1000;
+							double py = rnd.Next(1000 * Convert.ToInt32((ly - r)), 1000 * Convert.ToInt32((ly + r)) + 1) / 1000;
 							double R = Math.Pow((lx - px) * (lx - px) + (ly - py) * (ly - py), 0.5);
 							int j = 0;
 							while (R >= r && j < 1000)
@@ -211,6 +232,7 @@ namespace симулятор_физики
 					if (a) foreach (Particle p in particles) p.tracking = false;
 					if (a) clusters.Clear();
 					padd.Clear();
+					//button03Loc = new Point(this.Width - button03.Left - button03.Width, button03.Top);
 					Controls.Remove(this.button03);
 				}
 			}
@@ -218,7 +240,7 @@ namespace симулятор_физики
 
 		//отпускание кнопки мыши
 		void label1_MouseUp(object sender, MouseEventArgs e) { PictureBox1MouseClick(sender, e); }
-		void pictureBox1_MouseUp(object sender, MouseEventArgs e) { PictureBox1MouseClick(sender, e); }
+		//void pictureBox1_MouseUp(object sender, MouseEventArgs e) { PictureBox1MouseClick(sender, e); }
 		void PictureBox1MouseClick(object sender, MouseEventArgs e)
 		{
 			if (e.Button == System.Windows.Forms.MouseButtons.Left)// || e.Button == System.Windows.Forms.MouseButtons.Right || e.Button == System.Windows.Forms.MouseButtons.Middle)
@@ -226,19 +248,13 @@ namespace симулятор_физики
 				//if (mode == 0) Add(e.Location);
 				if (mode == 1) Del(e.Location);
 				if (mode == 2) Per(e.Location);
+				if (!textBox01.Visible && mode == 0) Add2(e.Location);
 			}
-
-			if (textBox01.Visible)
-			{
-				foreach (Particle p in particles) { p.vX *= Convert.ToDouble(textBox01.Text) / Math.Pow(mul, 0.5); p.vY *= Convert.ToDouble(textBox01.Text) / Math.Pow(mul, 0.5); }
-				mul = Convert.ToDouble(textBox01.Text) * Convert.ToDouble(textBox01.Text);
-				textBox01.Visible = false;
-			}
-			else
+			if (e.Button == System.Windows.Forms.MouseButtons.Middle && !textBox01.Visible)
 			{
 				bool i = true;
-				if (e.Button == System.Windows.Forms.MouseButtons.Left && mode == 0) Add2(e.Location);
-				if (e.Button == System.Windows.Forms.MouseButtons.Middle && !trackingMode) foreach (Particle p in particles)
+				//if (e.Button == System.Windows.Forms.MouseButtons.Left && mode == 0) Add2(e.Location);
+				if (!trackingMode && !addMode) foreach (Particle p in particles)
 				{
 					double xx = (Convert.ToDouble(e.Location.X - pictureBox1.Width / 2) * k + x),
 					yy = (Convert.ToDouble(e.Location.Y - pictureBox1.Height / 2) * k + y);
@@ -249,14 +265,33 @@ namespace симулятор_физики
 						p.tracking = !p.tracking;
 						if (i)
 						{
-							button03.Location = new Point(this.Width - button3X, this.Height - button3Y);
+							button03.Left = this.Width - button03Loc.X - button03.Width;
+							button03.Top = button03Loc.Y;
 							Controls.Add(this.button03);
 							Controls.SetChildIndex(button03, 0);
 						}
 						i = false;
 					}
 				}
-				if (e.Button == System.Windows.Forms.MouseButtons.Middle && trackingMode)
+				if (!trackingMode && addMode) foreach (Particle p in particles)
+				{
+					double xx = (Convert.ToDouble(e.Location.X - pictureBox1.Width / 2) * k + x),
+					yy = (Convert.ToDouble(e.Location.Y - pictureBox1.Height / 2) * k + y);
+					double R = Math.Sqrt((p.x - xx) * (p.x - xx) + (p.y - yy) * (p.y - yy));
+					if (R < r)
+					{
+						p.tracking = !p.tracking;
+						if (i)
+						{
+							button03.Left = this.Width - button03Loc.X - button03.Width;
+							button03.Top = button03Loc.Y;
+							Controls.Add(this.button03);
+							Controls.SetChildIndex(button03, 0);
+						}
+						i = false;
+					}
+				}
+				if (trackingMode)
 				{
 					double xx = (Convert.ToDouble(e.Location.X - pictureBox1.Width / 2) * k + x),
 					yy = (Convert.ToDouble(e.Location.Y - pictureBox1.Height / 2) * k + y);
@@ -278,7 +313,14 @@ namespace симулятор_физики
 					Particle cluster = new Particle(xx, yy, vX, vY, 30, 30, 0, 1, 0, Convert.ToDouble(textBox4.Text), 10, springiness, speedLight, directionTime1, pen);
 					//((Lx - pictureBox1.Width / 2) * k + x, (Ly - pictureBox1.Height / 2) * k + y, 0, 0, 10, 10, Ro, Мо, Зо, Convert.ToDouble(textBox4.Text), 10, springiness, speedLight, directionTime1, pen));
 					clusters.Add(cluster);
+
 				}
+			}
+			if (textBox01.Visible)
+			{
+				foreach (Particle p in particles) { p.vX *= Convert.ToDouble(textBox01.Text) / Math.Pow(mul, 0.5); p.vY *= Convert.ToDouble(textBox01.Text) / Math.Pow(mul, 0.5); }
+				mul = Convert.ToDouble(textBox01.Text) * Convert.ToDouble(textBox01.Text);
+				textBox01.Visible = false;
 			}
 		} //MouseUp() отпускание кнопки мыши
 
@@ -286,7 +328,7 @@ namespace симулятор_физики
 		void label1_MouseMove(object sender, MouseEventArgs e) { PictureBox1MouseMove(sender, e); }
 		void PictureBox1MouseMove(object sender, MouseEventArgs e) // перетаскивание
 		{
-			if (mode == 2) if (e.Button == System.Windows.Forms.MouseButtons.Right || e.Button == System.Windows.Forms.MouseButtons.Left || e.Button == System.Windows.Forms.MouseButtons.Middle) Per(e.Location);
+			//if (mode == 2) if (e.Button == System.Windows.Forms.MouseButtons.Left) Per(e.Location);
 
 			//label1.Text = "" + e.Location;
 			if (!textBox01.Visible)
@@ -298,17 +340,18 @@ namespace симулятор_физики
 					eX = e.Location.X;
 					eY = e.Location.Y;
 				}
-				else if (VilocityMode || e.Button != System.Windows.Forms.MouseButtons.Left)
+				else if ((VilocityMode && mode != 2) || e.Button != System.Windows.Forms.MouseButtons.Left)
 				{
 					dx = e.Location.X;
 					dy = e.Location.Y;
 				}
 				else
 				{
-					Lx = e.Location.X;
-					Ly = e.Location.Y;
 					dx = e.Location.X;
 					dy = e.Location.Y;
+					if (mode == 2) Per(e.Location);
+					Lx = e.Location.X;
+					Ly = e.Location.Y;
 					foreach (Particle p in padd)
 					{
 						p.x = (Lx - pictureBox1.Width / 2) * k + x;
@@ -325,7 +368,59 @@ namespace симулятор_физики
 			}
 		} //MouseMove() движение мыши
 
-		//таймеры
+		private void GroupBoxMouseMove(object sender, MouseEventArgs e)
+        {
+			try { foreach (GroupBox obj in Controls) if (sender.Equals(obj))
+			{
+				if (e.Y > obj.Height - 5) obj.Cursor = Cursors.SizeNS;
+				else obj.Cursor = Cursors.Default;
+				if (e.Button == System.Windows.Forms.MouseButtons.Left)
+				{
+					if (dx > 0)
+					{
+						Lx = MousePosition.X;
+						Ly = MousePosition.Y;
+						if (0 < Lx - eX - 8 - this.Location.X && Lx - eX - 8 - this.Location.X < this.Width - obj.Width)
+									obj.Left = Lx - eX - 8 - this.Location.X;
+						if (0 < Ly - eY - 31 - this.Location.Y && Ly - eY - 31 - this.Location.Y < this.Height - obj.Height) 
+									obj.Top = Ly - eY - 31 - this.Location.Y;
+						if (obj.Left < 0) obj.Left = 0;
+						if (obj.Top < 0) obj.Top = 0;
+						if (obj.Left > this.Width - obj.Width) obj.Left = this.Width - obj.Width;
+						if (obj.Top > this.Height - obj.Height) obj.Top = this.Height - obj.Height;
+					}
+					else
+					{
+						int maxTop = obj.Controls[0].Top;
+						for (int i = 0; i < obj.Controls.Count; i++)
+							if (obj.Controls[i].Top + obj.Controls[i].Height > maxTop) maxTop = obj.Controls[i].Top + obj.Controls[i].Height;
+						Lx = MousePosition.X;
+						Ly = MousePosition.Y;
+						obj.Height = Convert.ToInt32(dy) + Ly - eY - 31 - this.Location.Y - obj.Location.Y;
+						if (obj.Height < 20) obj.Height = 20;
+						if (obj.Height > maxTop + 20) obj.Height = maxTop + 10;
+					}
+				}
+			}} catch { }
+		}
+
+		private void GroupBoxMouseDown(object sender, MouseEventArgs e)
+		{
+			if (e.Button == System.Windows.Forms.MouseButtons.Left)
+			{
+				Lx = MousePosition.X;
+				Ly = MousePosition.Y;
+				eX = e.X;
+				eY = e.Y;
+				try { foreach (GroupBox obj in Controls) if (sender.Equals(obj))
+				{
+					dx = obj.Height - 5 - e.Y;
+					dy = obj.Height;
+				}} catch { }
+			}
+		}
+
+//таймеры -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 		void Timer1Tick(object sender, EventArgs e) //таймер с паузой
 		{
@@ -417,6 +512,7 @@ namespace симулятор_физики
 					//if (fields) gr2.FillRectangle(fon.Brush, 0, 0, pictureBox1.Width, pictureBox1.Height);
 					//if (fields) gr.DrawImage(bitmap2, 0, 0);
 					//else gr.Clear(Color.FromArgb(fon.Color.R, fon.Color.G, fon.Color.B));
+					/*
 					foreach (Particle p1 in particles)
 					{
 						foreach (Particle p2 in imaginaryM) //расчёт прорисовки гравитационного поля
@@ -527,7 +623,7 @@ namespace симулятор_физики
 							p1.vY = 0;
 						}
 
-					}
+					}//*/
 					foreach (Particle p1 in particles) //автодобовление частиц
 					{
 						i++;
@@ -578,34 +674,43 @@ namespace симулятор_физики
 
 			k = Math.Pow(sk * Math.Pow(k, 9.0), 0.1); //плавное изменение мастаба
 			double x2 = x, y2 = y; //дубликаты кординат камеры
-			double locX = 0, locY = 0, locVX = 0, locVY = 0, locM = 0;
+			double locX = 0, locY = 0, locVX = 0, locVY = 0, locX2 = 0, locY2 = 0, locVX2 = 0, locVY2 = 0, locM = 0;
 			int n = 0;
 			foreach (Particle p in particles) if (p.tracking) //расчёт импульса и массы выделеных частиц
-				{
-					locX += p.x * p.mass;
-					locY += p.y * p.mass;
-					locVX += p.vX * p.mass;
-					locVY += p.vY * p.mass;
-					locM += p.mass;
-					n++;
-				}
+			{
+				locX += p.x * Math.Abs(p.mass); if (p.mass == 0) locX2 += p.x;
+				locY += p.y * Math.Abs(p.mass); if (p.mass == 0) locY2 += p.y;
+				locVX += p.vX * Math.Abs(p.mass); if (p.mass == 0) locVX2 += p.vX;
+				locVY += p.vY * Math.Abs(p.mass); if (p.mass == 0) locVY2 += p.vY;
+				locM += Math.Abs(p.mass);
+				n++;
+			}
 			foreach (Particle c in clusters) //расчёт импульса и массы выделеных скоплений
 			{
-				locX += c.x * c.mass;
-				locY += c.y * c.mass;
-				locVX += c.vX * c.mass;
-				locVY += c.vY * c.mass;
-				locM += c.mass;
+				locX += c.x * Math.Abs(c.mass); if (c.mass == 0) locX2 += c.x;
+				locY += c.y * Math.Abs(c.mass);	if (c.mass == 0) locY2 += c.y;
+				locVX += c.vX * Math.Abs(c.mass); if (c.mass == 0) locVX2 += c.vX;
+				locVY += c.vY * Math.Abs(c.mass); if (c.mass == 0) locVY2 += c.vY;
+				locM += Math.Abs(c.mass);
 				n++;
 			}
 			if (n != 0) //обновление кординат камеры
 			{
-				locX /= locM; locY /= locM; locVX /= locM; locVY /= locM;
+				if (locM != 0) { locX /= locM; locY /= locM; locVX /= locM; locVY /= locM; }
+				else { locX = locX2/n; locY = locY2/n; locVX = locVX2/n; locVY = locVY2/n; }
+				double Vec = Math.Pow(Math.Pow(locVX, 2) + Math.Pow(locVY, 2), 1.0 / 2.0);
+				double V = 0;
+				if (Vec != 0)
+				{
+					V = (Vec * maxSpeed) / (Vec + maxSpeed);
+					locVX = locVX / Vec;
+					locVY = locVY / Vec;
+				}
 				sx = locX; sy = locY;
 				if (!pause)
 				{
-					x = (sx + (x + locVX) * 9) / 10;
-					y = (sy + (y + locVY) * 9) / 10;
+					x = (sx + (x + V * locVX * timeAccel) * 9) / 10;
+					y = (sy + (y + V * locVY * timeAccel) * 9) / 10;
 				}
 				else
 				{
@@ -675,13 +780,13 @@ namespace симулятор_физики
 					if (i) break;
 				}
 			}
-			if (!pause) foreach (Particle c in clusters) c.Move(maxSpeed, acceleration);
+			if (!pause) foreach (Particle c in clusters) c.Move(maxSpeed, acceleration, mul);
 			Draw();
 			Calculation();
 			if (Button2ClicEvent) Button2ClickF();
 		} //Timer2Tick() расчёт отрисовки
 
-		//функции
+//функции -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 		void Расчёт()
 		{
@@ -692,7 +797,7 @@ namespace симулятор_физики
 				p1.vY *= directionTime2 * directionTime1;
 			}
 			directionTime2 = directionTime1;
-			frame += directionTime2;
+			frame += mul * directionTime2;
 			foreach (Particle p1 in particles) //расчёт взаимодействий
 			{
 				foreach (Particle p2 in particles)
@@ -704,7 +809,7 @@ namespace симулятор_физики
 						{
 							if (gravity) //гравитация
 							{
-								double а = (p1.mass) / Math.Pow(R, 2);
+								double а = mul * (p1.mass) * Math.Pow(R, exp);
 								double ax = а * ((p1.x - p2.x + x) / R);
 								double ay = а * ((p1.y - p2.y + y) / R);
 								p2.vX += ax;
@@ -712,7 +817,7 @@ namespace симулятор_физики
 							}
 							if (electromagnetism && p1.mass != 0 && p2.mass != 0) //электромагнитизм
 							{
-								double а = -1 * (p1.charge * p2.charge) / Math.Pow(R, 2) / p2.mass;
+								double а = -1 * mul * (p1.charge * p2.charge) * Math.Pow(R, exp) / p2.mass;
 								double ax = а * ((p1.x - p2.x + x) / R);
 								double ay = а * ((p1.y - p2.y + y) / R);
 								p2.vX += ax;
@@ -721,7 +826,7 @@ namespace симулятор_физики
 							//R < 27.5 && 
 							if (repulsion && p1.mass != 0 && p2.mass != 0) //отталкивание
 							{
-								double а = -16 * (p1.repulsion * p2.repulsion) / Math.Pow(R, 3) / p2.mass;
+								double а = -16 * mul * (p1.repulsion * p2.repulsion) * Math.Pow(R, exp - 1) / p2.mass;
 								double ax = а * ((p1.x - p2.x + x) / R);
 								double ay = а * ((p1.y - p2.y + y) / R);
 								p2.vX += ax;
@@ -816,7 +921,7 @@ namespace симулятор_физики
 							double R = Math.Pow(Math.Pow((p1.x - p2.x + x), 2) + Math.Pow((p1.y - p2.y + y), 2), 1.0 / 2.0);
 							if (R != 0 && R < 27.5 && p1.mass != 0 && p2.mass != 0)
 							{
-								if (R < 27.5)
+								if (cooling && R < 27.5 && (p1.vX * p1.vY * p2.vX * p2.vY) != 0) //остывание
 								{
 									if (directionTime1 == 1)
 									{
@@ -913,25 +1018,34 @@ namespace симулятор_физики
 								{
 									if (!p1.speedLight && !p2.speedLight)
 									{
-										if (p1.mass != 0 || p2.mass != 0)
+										if ((p1.mass + p2.mass) != 0)
 										{
+											int Red   = Convert.ToInt32((p1.color.Color.R * p1.mass + p2.color.Color.R * p2.mass) / (p1.mass + p2.mass)); if (Red   > 255) Red   = 255; if (Red   < 0) Red   = 0;
+											int Green = Convert.ToInt32((p1.color.Color.G * p1.mass + p2.color.Color.G * p2.mass) / (p1.mass + p2.mass)); if (Green > 255) Green = 255; if (Green < 0) Green = 0;
+											int Blue  = Convert.ToInt32((p1.color.Color.B * p1.mass + p2.color.Color.B * p2.mass) / (p1.mass + p2.mass)); if (Blue  > 255) Blue  = 255; if (Blue  < 0) Blue  = 0;
+											p1.color.Color = Color.FromArgb(Red, Green, Blue);
 											p1.vX = (p1.vX * p1.mass + p2.vX * p2.mass) / (p1.mass + p2.mass);
 											p1.vY = (p1.vY * p1.mass + p2.vY * p2.mass) / (p1.mass + p2.mass);
+											p2.color = p1.color;
 											p2.vX = p1.vX;
 											p2.vY = p1.vY;
 										}
-										if (p1.mass == 0 && p2.mass == 0)
+										if ((p1.mass + p2.mass) == 0)
 										{
+											p1.color.Color = Color.FromArgb(Convert.ToInt32((p1.color.Color.R + p2.color.Color.R) / 2),
+																			Convert.ToInt32((p1.color.Color.G + p2.color.Color.G) / 2),
+																			Convert.ToInt32((p1.color.Color.B + p2.color.Color.B) / 2));
 											p1.vX = (p1.vX + p2.vX) / 2;
 											p1.vY = (p1.vY + p2.vY) / 2;
+											p2.color = p1.color;
 											p2.vX = p1.vX;
 											p2.vY = p1.vY;
 										}
-										if (p1.mass >= p2.mass) particles.Add(new Particle((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, p1.vX, p1.vY, 10, 10, p1.repulsion + p2.repulsion, p1.mass + p2.mass, p1.charge + p2.charge, (p1.time + p2.time) / 2, 10, p1.springiness, false, directionTime1, pen));
-										if (p1.mass < p2.mass) particles.Add(new Particle((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, p1.vX, p1.vY, 10, 10, p1.repulsion + p2.repulsion, p1.mass + p2.mass, p1.charge + p2.charge, (p1.time + p2.time) / 2, 10, p2.springiness, false, directionTime1, pen));
+										if (p1.mass >= p2.mass) particles.Add(new Particle((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, p1.vX, p1.vY, 10, 10, p1.repulsion + p2.repulsion, p1.mass + p2.mass, p1.charge + p2.charge, (p1.time + p2.time) / 2, 10, p1.springiness, false, directionTime1, p1.color));
+										if (p1.mass < p2.mass) particles.Add(new Particle((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, p1.vX, p1.vY, 10, 10, p1.repulsion + p2.repulsion, p1.mass + p2.mass, p1.charge + p2.charge, (p1.time + p2.time) / 2, 10, p2.springiness, false, directionTime1, p1.color));
 									}
-									if (p1.speedLight) particles.Add(new Particle((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, (p1.energy * Vx + p2.vX) / 2, (p1.energy * Vy + p2.vY) / 2, 10, 10, p1.repulsion + p2.repulsion, p1.mass + p2.mass, p1.charge + p2.charge, (p1.time + p2.time) / 2, 10, p2.springiness, p2.speedLight, directionTime1, pen));
-									if (p2.speedLight) particles.Add(new Particle((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, (p1.vX + p2.energy * Vx2) / 2, (p1.vY + p2.energy * Vy2) / 2, 10, 10, p1.repulsion + p2.repulsion, p1.mass + p2.mass, p1.charge + p2.charge, (p1.time + p2.time) / 2, 10, p1.springiness, p1.speedLight, directionTime1, pen));
+									if (p1.speedLight) particles.Add(new Particle((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, (p1.energy * Vx + p2.vX) / 2, (p1.energy * Vy + p2.vY) / 2, 10, 10, p1.repulsion + p2.repulsion, p1.mass + p2.mass, p1.charge + p2.charge, (p1.time + p2.time) / 2, 10, p2.springiness, p2.speedLight, directionTime1, p1.color));
+									if (p2.speedLight) particles.Add(new Particle((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, (p1.vX + p2.energy * Vx2) / 2, (p1.vY + p2.energy * Vy2) / 2, 10, 10, p1.repulsion + p2.repulsion, p1.mass + p2.mass, p1.charge + p2.charge, (p1.time + p2.time) / 2, 10, p1.springiness, p1.speedLight, directionTime1, p1.color));
 									i3--;
 									break;
 								}
@@ -949,25 +1063,31 @@ namespace симулятор_физики
 					particles.RemoveAt(i1);
 				}
 			}
-			foreach (Particle p1 in particles) p1.Move(maxSpeed, acceleration); //прорисовка
+			foreach (Particle p1 in particles) p1.Move(maxSpeed, acceleration, mul); //прорисовка
 			if (rewind && frame == frameRewind)
 			{
 				pause = true;
 				button8.Text = "запустить";
+				button02.Text = "запустить";
+				directionTime1 = -directionTime1;
+				if (directionTime1 == -1) button20.Text = "время назад";
+				if (directionTime1 ==  1) button20.Text = "время вперёд";
 				timer1.Stop();
 			}
 			if (directionTime1 == 1 && rewind && frameRewind < frame && a1 == 0)
 			{
+				if (frame - frameRewind < mul * timeAccel) frame = frameRewind;
 				directionTime1 = -1;
-				button20.Text = "directionTime1 назад";
+				button20.Text = "время назад";
 				timeAccel = 1;
 				textBox14.Text = "" + 1;
 				timer1.Interval = 1;
 			}
 			if (directionTime1 == -1 && rewind && frameRewind > frame && a1 == 0)
 			{
+				if (frameRewind - frame < mul * timeAccel) frame = frameRewind;
 				directionTime1 = 1;
-				button20.Text = "directionTime1 вперёд";
+				button20.Text = "время вперёд";
 				timeAccel = 1;
 				textBox14.Text = "" + 1;
 				timer1.Interval = 1;
@@ -977,27 +1097,51 @@ namespace симулятор_физики
 
 		void Per(PointF pos) //перетаскивание частицы
 		{
-			double R1 = -1;
-			double R2 = 0;
-			int i = 0;
-			int a = -1;
-			foreach (Particle p1 in particles)
+			if (!addMode)
 			{
-				R2 = Math.Pow(Math.Pow((p1.x - ((Lx - pictureBox1.Width / 2) * k + x)), 2) + Math.Pow((p1.y - ((Ly - pictureBox1.Height / 2) * k + y)), 2), 1.0 / 2.0);
-				if (R1 > R2 || R1 == -1)
+				double R1 = -1;
+				double R2 = 0;
+				int i = 0;
+				int a = -1;
+				foreach (Particle p1 in particles)
 				{
-					R1 = R2;
-					a = i;
+					R2 = Math.Pow(Math.Pow((p1.x - ((Lx - pictureBox1.Width / 2) * k + x)), 2) + Math.Pow((p1.y - ((Ly - pictureBox1.Height / 2) * k + y)), 2), 1.0 / 2.0);
+					if (R1 > R2 || R1 == -1)
+					{
+						R1 = R2;
+						a = i;
+					}
+					i++;
 				}
-				i++;
+				if (a != -1)
+				{
+					particles[a].x -= (Lx - dx) * k;
+					particles[a].y -= (Ly - dy) * k;
+					dx = Lx;
+					dy = Ly;
+				}
 			}
-			if (a != -1)
-			{
-				particles[a].x -= (Lx - dx) * k;
-				particles[a].y -= (Ly - dy) * k;
-				dx = Lx;
-				dy = Ly;
+			else
+            {
+				foreach (Particle p1 in particles)
+				{
+					double R = Math.Pow(Math.Pow((p1.x - ((Lx - pictureBox1.Width / 2) * k + x)), 2) + Math.Pow((p1.y - ((Ly - pictureBox1.Height / 2) * k + y)), 2), 1.0 / 2.0);
+					if (R < r)
+					{
+						p1.x -= (Lx - dx) * k;
+						p1.y -= (Ly - dy) * k;
+					}
+				}
 			}
+			/*Lx = e.Location.X;
+					Ly = e.Location.Y;
+					dx = e.Location.X;
+					dy = e.Location.Y;
+					foreach (Particle p in padd)
+					{
+						p.x = (Lx - pictureBox1.Width / 2) * k + x;
+						p.y = (Ly - pictureBox1.Height / 2) * k + y;
+					}*/
 			//gr.DrawImage(bitmap2,0,0);
 			foreach (Particle p1 in particles) p1.Draw(gr, x, y, k, pictureBox1.Width, pictureBox1.Height, ColorMode); //прорисовка
 			//pictureBox1.Image = bitmap;
@@ -1005,29 +1149,50 @@ namespace симулятор_физики
 
 		void Del(PointF pos) //удаление частицы
 		{
-			double R1 = -1;
-			double R2 = 0;
-			int i = 0;
-			int a = -1;
-			foreach (Particle p1 in particles)
+			if (!addMode)
 			{
-				R2 = Math.Pow(Math.Pow((p1.x - ((Lx - pictureBox1.Width / 2) * k + x)), 2) + Math.Pow((p1.y - ((Ly - pictureBox1.Height / 2) * k + y)), 2), 1.0 / 2.0);
-				if (R1 > R2 || R1 == -1)
+				double R1 = -1;
+				double R2 = 0;
+				int i = 0;
+				int a = -1;
+				foreach (Particle p1 in particles)
 				{
-					R1 = R2;
-					a = i;
+					R2 = Math.Pow(Math.Pow((p1.x - ((Lx - pictureBox1.Width / 2) * k + x)), 2) + Math.Pow((p1.y - ((Ly - pictureBox1.Height / 2) * k + y)), 2), 1.0 / 2.0);
+					if (R1 > R2 || R1 == -1)
+					{
+						R1 = R2;
+						a = i;
+					}
+					i++;
 				}
-				i++;
+				if (a != -1) particles.RemoveAt(a);
+				
 			}
-			if (a != -1) particles.RemoveAt(a);
+			else
+			{
+				bool end = false;
+				while (!end)
+				{
+					end = true;
+					foreach (Particle p1 in particles)
+					{
+						double R = Math.Pow(Math.Pow((p1.x - ((Lx - pictureBox1.Width / 2) * k + x)), 2) + Math.Pow((p1.y - ((Ly - pictureBox1.Height / 2) * k + y)), 2), 1.0 / 2.0);
+						if (R < r)
+						{
+							end = false;
+							particles.Remove(p1);
+							break;
+						}
+					}
+				}
+			}
 			gr.FillRectangle(fon.Brush, 0, 0, pictureBox1.Width, pictureBox1.Height);
 			foreach (Particle p1 in particles) p1.Draw(gr, x, y, k, pictureBox1.Width, pictureBox1.Height, ColorMode); //прорисовка
 			pictureBox1.Image = bitmap;
 			Вычис();
-
 		}
 
-		int Вычис() //вычесление данных
+		int Вычис() //вычесление общих данных 
 		{
 			double Мо = 0; //иницеализация
 			double Мср = 0;
@@ -1089,7 +1254,7 @@ namespace симулятор_физики
 			Мср = Мо / i;
 			Зср = Зо / i;
 			Rср = Rо / i;
-			label15.Text = "Кадр: " + frame;
+			label15.Text = "время: " + frame;
 			label10.Text = "МАССА\nобщая: " + Мо + "\nсредняя: " + Мср + "\nмаксимальная: " + Мax + "\nминимальная: " + Мin + "\nположительная: " + Мпо + "\nотрицательная: " + Мот;
 			label11.Text = "ЗАРЯД\nобщий: " + Зо + "\nсредний: " + Зср + "\nмаксимальный: " + Зmax + "\nминимальный: " + Зmin + "\nположительный: " + Зпо + "\nотрицательный: " + Зот;
 			label13.Text = "ИМПУЛЬС\nобщий: " + Po + "\nсумма модулей: " + Pсм + "\nсреднее модулей: " + Pсм / i + "\nмаксимальный: " + Pmax + "\nминимальный: " + Pmin;
@@ -1097,20 +1262,20 @@ namespace симулятор_физики
 			return i;
 		}
 
-		void AddImag() //заполнение полей
-		{
-			for (int a = 100; a > 0; a--)
-			{
-				int x = rnd.Next(0, pictureBox1.Width);
-				int y = rnd.Next(0, pictureBox1.Height);
-				imaginaryC.Add(new Particle(x, y, 0, 0, 5, 5, 1, 1, 2 * (rnd.Next(0, 2) - 0.5), 0, 5, false, false, directionTime1, pen));
-				x = rnd.Next(0, pictureBox1.Width);
-				y = rnd.Next(0, pictureBox1.Height);
-				imaginaryM.Add(new Particle(x, y, 0, 0, 5, 5, 1, 1, 0, 0, 5, false, false, directionTime1, pen));
-			}
-		}
+		//void AddImag() //заполнение полей
+		//{
+		//	for (int a = 100; a > 0; a--)
+		//	{
+		//		int x = rnd.Next(0, pictureBox1.Width);
+		//		int y = rnd.Next(0, pictureBox1.Height);
+		//		imaginaryC.Add(new Particle(x, y, 0, 0, 5, 5, 1, 1, 2 * (rnd.Next(0, 2) - 0.5), 0, 5, false, false, directionTime1, pen));
+		//		x = rnd.Next(0, pictureBox1.Width);
+		//		y = rnd.Next(0, pictureBox1.Height);
+		//		imaginaryM.Add(new Particle(x, y, 0, 0, 5, 5, 1, 1, 0, 0, 5, false, false, directionTime1, pen));
+		//	}
+		//}
 
-		void DefIns()
+		void DefIns() //автозамена текста на элементах управления
 		{
 			textBox3.Text = maxSpeed + "";
 			textBox12.Text = acceleration + "";
@@ -1132,8 +1297,8 @@ namespace симулятор_физики
 				button8.Text = "пауза";
 				timer1.Start();
 			}
-			if (edges) button15.Text = "края: пропускать"; else button15.Text = "края: отражать";
-			if (fields) AddImag();
+			//if (edges) button15.Text = "края: пропускать"; else button15.Text = "края: отражать";
+			//if (fields) AddImag();
 			if (repulsion) button26.Text = "оттал-вание: вкл"; else button26.Text = "оттал-ние: выкл";
 			if (gravity) button24.Text = "гравитация: вкл"; else button24.Text = "грав-ация: выкл";
 			if (electromagnetism) button25.Text = "элект-тизм: вкл"; else button25.Text = "элек-тизм: выкл";
@@ -1145,66 +1310,75 @@ namespace симулятор_физики
 		void Button2ClickF() //функция переключения паузы
 		{
 			Button2ClicEvent = false;
+			rewind = false;
 			pause = !pause;
 			if (pause)
 			{
 				button02.Text = "запустить";
+				button8.Text = "запустить";
 				timer1.Stop();
 			}
 			else
 			{
 				button02.Text = "пауза";
+				button8.Text = "пауза";
 				timer1.Start();
 			}
 		} //Button2ClickF() //функция переключения паузы
 
 		void Calculation() //вывод данных
 		{
-			double vX = 0, vY = 0, n = 0, n2 = 0, m = 0, m2 = 0;
+			double vX = 0, vY = 0, n = 0, n2 = 0, m = 0, m2 = 0, ch = 0, re = 0, t = 0;
 			foreach (Particle p in particles) if (p.tracking)
-				{
-					vX += p.vX * p.mass;
-					vY += p.vY * p.mass;
-					m += p.mass;
-					n++;
-				}
+			{
+				vX += p.vX * p.mass;
+				vY += p.vY * p.mass;
+				m += p.mass;
+				ch += p.charge;
+				re += p.repulsion;
+				t += p.time;
+				n++;
+			}
 			foreach (Particle c in clusters)
 			{
 				vX += c.vX * c.mass;
 				vY += c.vY * c.mass;
 				m += c.mass;
+				ch += c.charge;
+				re += c.repulsion;
+				t += c.time;
 				n++;
 			}
+			if (n != 0) t /= n;
 			foreach (Particle p in particles) n2++;
 			foreach (Particle p in particles) m2 += p.mass;
-			if (n == 0) label01.Text = "x: " + x + "\ny: " + y + "\nмасштаб: " + sk + "\nвсего частиц: " + n2 + "\nвсего массы: " + m2;
-			else label01.Text = "x: " + sx + "\ny: " + sy + "\nмасштаб: " + sk + "\nвсего частиц: " + n2 + "\nвсего массы: " + m2 + "\nвыделено: " + n + "\nмасса: " + m + "\nимпульс по x: " + vX + "\nимпульс по y: " + vY;
+			if (n == 0) label01.Text = "x: " + x + "\ny: " + y + "\nмасштаб: " + sk /*+ "\nвсего частиц: " + n2 + "\nвсего массы: " + m2*/;
+			else label01.Text = "x: " + sx + "\ny: " + sy + "\nмасштаб: " + sk + /*"\nвсего частиц: " + n2 + "\nвсего массы: " + m2 +*/ "\nвыделено: " + n + "\nимпульс по x: " + vX + "\nимпульс по y: " + vY + "\nотталкивание: " + re + "\nмасса: " + m + "\nзаряд: " + ch + "\nвремени осталось: " + t;
 			label02.Text = "скорость времени: " + Math.Sqrt(mul);
 		} //Calculation() //вывод данных
 
 		void Draw() //отрисовка
 		{
-			if (fields) gr2.FillRectangle(fon.Brush, 0, 0, pictureBox1.Width, pictureBox1.Height);
-			if (fields) gr.DrawImage(bitmap2, 0, 0);
-			else gr.Clear(Color.FromArgb(fon.Color.R, fon.Color.G, fon.Color.B));
-			foreach (Particle p1 in imaginaryM) p1.Draw(gr, x, y, k, pictureBox1.Width, pictureBox1.Height, ColorMode);
-			foreach (Particle p1 in imaginaryC) p1.Draw(gr, x, y, k, pictureBox1.Width, pictureBox1.Height, ColorMode);
-			//foreach (Particle p1 in particles) p1.Draw(gr, x, y, k, pictureBox1.Width, pictureBox1.Height, ColorMode); //прорисовка
+			//if (fields) gr2.FillRectangle(fon.Brush, 0, 0, pictureBox1.Width, pictureBox1.Height);
+			//if (fields) gr.DrawImage(bitmap2, 0, 0);
+			/*else*/ gr.Clear(Color.FromArgb(fon.Color.R, fon.Color.G, fon.Color.B));
+			//foreach (Particle p1 in imaginaryM) p1.Draw(gr, x, y, k, pictureBox1.Width, pictureBox1.Height, ColorMode);
+			//foreach (Particle p1 in imaginaryC) p1.Draw(gr, x, y, k, pictureBox1.Width, pictureBox1.Height, ColorMode);
 			//pen.Color = Color.FromArgb(64,0,0,0);
 			//gr.FillRectangle(pen.Brush,0,0,pictureBox1.Width,pictureBox1.Height); 
 			//gr.Clear(Color.FromArgb(0, 0, 0)); //очистка фона
-			if (ColorMode) Color_calculation(); //расчёт цвета в температурном режиме отображения
+			if (ColorMode == 2) Color_calculation(); //расчёт цвета в температурном режиме отображения
 			foreach (Particle p in particles) p.Draw(gr, x, y, k, pictureBox1.Width, pictureBox1.Height, ColorMode); //отрисовка частиц
 			if (trackingVisible) foreach (Particle p in particles) if (p.tracking) //отрисовка выделений частиц
-					{
-						pen.Color = Color.FromArgb(0, 0, 255); //цвет обводки
-						gr.DrawEllipse(pen, Convert.ToInt32((p.x - p.width / 2 - x) / k + pictureBox1.Width / 2), Convert.ToInt32((p.y - p.height / 2 - y) / k + pictureBox1.Height / 2), Convert.ToInt32(p.width / k + 1.5), Convert.ToInt32(p.height / k + 1.5));
-					}
+			{
+				pen.Color = Color.FromArgb(0, 0, 255); //цвет обводки
+				gr.DrawEllipse(pen, Convert.ToInt32((p.x - p.width / 2 - x) / k + pictureBox1.Width / 2), Convert.ToInt32((p.y - p.height / 2 - y) / k + pictureBox1.Height / 2), Convert.ToInt32(p.width / k + 1.5), Convert.ToInt32(p.height / k + 1.5));
+			}
 			if (trackingVisible) foreach (Particle c in clusters) //отрисовка выделений скоплений
-				{
-					pen.Color = Color.FromArgb(255, 0, 0); //цвет обводки
-					gr.DrawEllipse(pen, Convert.ToInt32((c.x - c.width / 2 - x) / k + pictureBox1.Width / 2), Convert.ToInt32((c.y - c.height / 2 - y) / k + pictureBox1.Height / 2), Convert.ToInt32(c.width / k + 1.5), Convert.ToInt32(c.height / k + 1.5));
-				}
+			{
+				pen.Color = Color.FromArgb(255, 0, 0); //цвет обводки
+				gr.DrawEllipse(pen, Convert.ToInt32((c.x - c.width / 2 - x) / k + pictureBox1.Width / 2), Convert.ToInt32((c.y - c.height / 2 - y) / k + pictureBox1.Height / 2), Convert.ToInt32(c.width / k + 1.5), Convert.ToInt32(c.height / k + 1.5));
+			}
 			int n = 0; //колличество добавляемых частиц
 			foreach (Particle p in padd) //отрисовка добавляемых частиц
 			{
@@ -1215,11 +1389,11 @@ namespace симулятор_физики
 			}
 			double vX1 = 0, vY1 = 0, n2 = 0; //импульсы и масса выделеных частиц
 			foreach (Particle p in particles) if (p.tracking) //подсчёт скоростей выделеных частиц
-				{
-					vX1 += p.vX * p.mass;
-					vY1 += p.vY * p.mass;
-					n2 += p.mass;
-				}
+			{
+				vX1 += p.vX * p.mass;
+				vY1 += p.vY * p.mass;
+				n2 += p.mass;
+			}
 			foreach (Particle c in clusters) //подсчёт скоростей выделеных скоплений
 			{
 				vX1 += c.vX * c.mass;
@@ -1253,38 +1427,68 @@ namespace симулятор_физики
 								vY += ay;
 							}
 							/*/
-							if (R != 0)// && R > l)
+							if (gravity && R != 0)// && R > l) //гравитация
 							{
-								double а = mul * p2.mass * (Math.Pow(R, exp)) / (2048 * Math.Pow(R, exp - 2) + 1);
+								double а = mul * p2.mass * Math.Pow(R, exp) /*/ (2048 * Math.Pow(R, exp - 2) + 1)*/;
 								double ax = а * ((p2.x - x1) / R);
 								double ay = а * ((p2.y - y1) / R);
 								vX += ax;
 								vY += ay;
 							}
-							if (R != 0)// && R > sl)
+							if (electromagnetism && padd[0].mass != 0 && R != 0) //электромагнитизм
 							{
-								double а = -16 * mul * p2.mass * Math.Pow(R, exp - 1) / (2048 * Math.Pow(R, exp - 2) + 1);
+								double а = -1 * mul * (padd[0].charge * p2.charge) * Math.Pow(R, exp) / padd[0].mass;
 								double ax = а * ((p2.x - x1) / R);
 								double ay = а * ((p2.y - y1) / R);
 								vX += ax;
 								vY += ay;
 							}
-							if (R < 2 * sl && R < sl && R != 0 && vX != 0 && p2.vX != 0 && vY != 0 && p2.vY != 0)
+							if (repulsion && padd[0].mass != 0 && R != 0)// && R > sl) //отталкивание
 							{
-								double svx1 = vX * (2 * R * R + 1 + p2.vX * p2.mass / vX / padd[0].mass) / (2 * R * R + 2);
-								double svx2 = p2.vX * (2 * R * R + 1 + vX * padd[0].mass / p2.vX / p2.mass) / (2 * R * R + 2);
-								double svy1 = vY * (2 * R * R + 1 + p2.vY * p2.mass / vY / padd[0].mass) / (2 * R * R + 2);
-								double svy2 = p2.vY * (2 * R * R + 1 + vY * padd[0].mass / p2.vY / p2.mass) / (2 * R * R + 2);
-								vX += mul * (svx1 - vX) / (2048 * Math.Pow(R, exp - 2) + 1) * 0.01;
-								vY += mul * (svy1 - vY) / (2048 * Math.Pow(R, exp - 2) + 1) * 0.01;
+								double а = -16 * mul * (padd[0].repulsion * p2.repulsion) * Math.Pow(R, exp - 1) / padd[0].mass;/// (2048 * Math.Pow(R, exp - 2) + 1);
+								double ax = а * ((p2.x - x1) / R);
+								double ay = а * ((p2.y - y1) / R);
+								vX += ax;
+								vY += ay;
 							}
+							if (cooling && R < 27.5 && (R * vX * vY * p2.vX * p2.vY * padd[0].mass) != 0) //остывание
+							{
+								if (directionTime1 == 1)
+								{
+									double ckrX1 = vX * (2 * R * R + 1 + p2.vX * p2.mass / vX / padd[0].mass) / (2 * R * R + 2);
+									//double ckrX2 = p2.vX * (2 * R * R + 1 + vX * padd[0].mass / p2.vX / p2.mass) / (2 * R * R + 2);
+									double ckrY1 = vY * (2 * R * R + 1 + p2.vY * p2.mass / vY / padd[0].mass) / (2 * R * R + 2);
+									//double ckrY2 = p2.vY * (2 * R * R + 1 + vY * padd[0].mass / p2.vY / p2.mass) / (2 * R * R + 2);
+									vX += mul * (ckrX1 - vX);
+									vY += mul * (ckrY1 - vY);
+								}
+								if (directionTime1 == -1)
+								{
+									double ckrX1 = vX * (2 * R * R + 2 - p2.vX * p2.mass / vX / padd[0].mass) / (2 * R * R + 1);
+									//double ckrX2 = p2.vX * (2 * R * R + 2 - vX * padd[0].mass / p2.vX / p2.mass) / (2 * R * R + 1);
+									double ckrY1 = vY * (2 * R * R + 2 - p2.vY * p2.mass / vY / padd[0].mass) / (2 * R * R + 1);
+									//double ckrY2 = p2.vY * (2 * R * R + 2 - vY * padd[0].mass / p2.vY / p2.mass) / (2 * R * R + 1);
+									vX += mul * (ckrX1 - vX);
+									vY += mul * (ckrY1 - vY);
+								}
+							}
+							//if (cooling && R < 2 * sl && R < sl && R != 0 && vX != 0 && p2.vX != 0 && vY != 0 && p2.vY != 0)
+							//{
+							//	double svx1 = vX * (2 * R * R + 1 + p2.vX * p2.mass / vX / padd[0].mass) / (2 * R * R + 2);
+							//	double svx2 = p2.vX * (2 * R * R + 1 + vX * padd[0].mass / p2.vX / p2.mass) / (2 * R * R + 2);
+							//	double svy1 = vY * (2 * R * R + 1 + p2.vY * p2.mass / vY / padd[0].mass) / (2 * R * R + 2);
+							//	double svy2 = p2.vY * (2 * R * R + 1 + vY * padd[0].mass / p2.vY / p2.mass) / (2 * R * R + 2);
+							//	vX += mul * (svx1 - vX) / (2048 * Math.Pow(R, exp - 2) + 1) * 0.01;
+							//	vY += mul * (svy1 - vY) / (2048 * Math.Pow(R, exp - 2) + 1) * 0.01;
+							//}
 							//*/
 						}
 						x1 += vX - vX1;
 						y1 += vY - vY1;
 					} //отрисовка траекторий
-					if (!ColorMode) pen.Color = Color.FromArgb(255 - Convert.ToInt32(i), padd[0].color.Color.R, padd[0].color.Color.G, padd[0].color.Color.B);
-					else pen.Color = Color.FromArgb(255 - Convert.ToInt32(i), padd[0].color2.Color.R, padd[0].color2.Color.G, padd[0].color2.Color.B);
+					if (ColorMode == 0) pen.Color = Color.FromArgb(255 - Convert.ToInt32(i), padd[0].color3.Color.R, padd[0].color3.Color.G, padd[0].color3.Color.B);
+					if (ColorMode == 1) pen.Color = Color.FromArgb(255 - Convert.ToInt32(i), padd[0].color.Color.R, padd[0].color.Color.G, padd[0].color.Color.B);
+					if (ColorMode == 2) pen.Color = Color.FromArgb(255 - Convert.ToInt32(i), padd[0].color2.Color.R, padd[0].color2.Color.G, padd[0].color2.Color.B);
 					gr.DrawLine(pen, Convert.ToInt32((x1 - x) / k + pictureBox1.Width / 2), Convert.ToInt32((y1 - y) / k + pictureBox1.Height / 2), Convert.ToInt32((x2 - x) / k + pictureBox1.Width / 2), Convert.ToInt32((y2 - y) / k + pictureBox1.Height / 2));
 
 				} //курсор добавления
@@ -1350,7 +1554,7 @@ namespace симулятор_физики
 			double n = 1;
 			foreach (Particle p1 in particles)
 			{
-				if (p1.diameter == 0)
+				if (p1.diameter == 10)
 				{
 					double a = 0, b = 0;
 					foreach (Particle p2 in particles)
@@ -1423,7 +1627,7 @@ namespace симулятор_физики
 			}
 		} //Color_calculation() расчёт цвета в температурном режиме отображения
 
-		//кнопки
+//кнопки -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 		void Button1Click(object sender, EventArgs e) //к. максимальная скорость
 		{
@@ -1433,6 +1637,8 @@ namespace симулятор_физики
 		void Button2Click(object sender, EventArgs e) //очистка
 		{
 			frame = 0;
+			mode = 0;
+			button4.Text = "добавление";
 			gr2.Clear(Color.White);
 			particles.Clear();
 			gr2.FillRectangle(fon.Brush, 0, 0, pictureBox1.Width, pictureBox1.Height);
@@ -1447,6 +1653,7 @@ namespace симулятор_физики
 			sk = 1;
 			mul = 1;
 			exp = -2;
+			r = 15;
 			trackingMode = false;
 			Controls.Remove(this.button03);
 		}
@@ -1492,6 +1699,7 @@ namespace симулятор_физики
 						{
 							if (p1.time >= Convert.ToDouble(textBox9.Text) && p1.time <= Convert.ToDouble(textBox10.Text))
 							{
+								p1.repulsion = Convert.ToDouble(textBox15.Text);
 								p1.mass = Convert.ToDouble(textBox1.Text);
 								p1.charge = Convert.ToDouble(textBox2.Text);
 								p1.time = Convert.ToInt32(textBox4.Text);
@@ -1521,12 +1729,12 @@ namespace симулятор_физики
 			else button7.Text = "выделять";
 		}
 
-		void Button8Click(object sender, EventArgs e) //к. pause
+		void Button8Click(object sender, EventArgs e) //к. пауза
 		{
 			rewind = false;
 			pause = !pause;
-			if (!pause) { button8.Text = "пауза"; timer1.Start(); }
-			else { button8.Text = "запустить"; timer1.Stop(); }
+			if (!pause) { button8.Text = "пауза"; button02.Text = "пауза"; timer1.Start(); }
+			else { button8.Text = "запустить"; button02.Text = "запустить"; timer1.Stop(); }
 		}
 
 		void Button9Click(object sender, EventArgs e) //к. передовать заряд
@@ -1582,11 +1790,27 @@ namespace симулятор_физики
 			Вычис();
 		}
 
-		void Button12Click(object sender, EventArgs e) //к. отоброжать поля
+		//void Button12Click(object sender, EventArgs e) //к. отоброжать поля
+		//{
+		//	fields = !fields;
+		//	if (!fields) { imaginaryM.Clear(); imaginaryC.Clear(); }
+		//	else AddImag();
+		//}
+
+		private void button12_Click(object sender, EventArgs e) //к. заменить выделенные
 		{
-			fields = !fields;
-			if (!fields) { imaginaryM.Clear(); imaginaryC.Clear(); }
-			else AddImag();
+			foreach (Particle p1 in particles) if (p1.tracking)
+			{
+				p1.repulsion = Convert.ToDouble(textBox15.Text);
+				p1.mass = Convert.ToDouble(textBox1.Text);
+				p1.charge = Convert.ToDouble(textBox2.Text);
+				p1.time = Convert.ToInt32(textBox4.Text);
+				p1.ColorDef();
+			}
+			gr.FillRectangle(fon.Brush, 0, 0, pictureBox1.Width, pictureBox1.Height);
+			foreach (Particle p1 in particles) p1.Draw(gr, x, y, k, pictureBox1.Width, pictureBox1.Height, ColorMode); //прорисовка
+			pictureBox1.Image = bitmap;
+			Вычис();
 		}
 
 		void Button13Click(object sender, EventArgs e) //к. минимум частиц
@@ -1601,11 +1825,31 @@ namespace симулятор_физики
 			else button14.Text = "рандомные";
 		}
 
-		void Button15Click(object sender, EventArgs e) //режим краёв
+		//void Button15Click(object sender, EventArgs e) //режим краёв
+		//{
+		//	edges = !edges;
+		//	if (!edges) button15.Text = "края: отражать";
+		//	else button15.Text = "края: пропускать";
+		//}
+
+		private void button15_Click(object sender, EventArgs e) //к. копировать
 		{
-			edges = !edges;
-			if (!edges) button15.Text = "края: отражать";
-			else button15.Text = "края: пропускать";
+			double repulsion = 0, mass = 0, charge = 0;
+			int n = 0;
+			foreach (Particle p1 in particles) if (p1.tracking)
+			{
+				repulsion += p1.repulsion;
+				mass += p1.mass;
+				charge += p1.charge;
+				n++;
+			}
+			if (n != 0)
+			{
+				repulsion /= n; mass /= n; charge /= n;
+				textBox15.Text = "" + repulsion;
+				textBox1.Text = "" + mass;
+				textBox2.Text = "" + charge;
+			}
 		}
 
 		void Button16Click(object sender, EventArgs e) //к. упругая
@@ -1650,6 +1894,7 @@ namespace симулятор_физики
 
 		void Button20Click(object sender, EventArgs e) //течение времени
 		{
+			rewind = false;
 			directionTime1 = -directionTime1;
 			if (directionTime1 == -1) button20.Text = "время назад";
 			else button20.Text = "время вперёд";
@@ -1666,6 +1911,7 @@ namespace симулятор_физики
 				button20.Text = "время назад";
 				pause = false;
 				button8.Text = "пауза";
+				button02.Text = "пауза";
 				timer1.Start();
 			}
 			if (frameRewind > frame)
@@ -1674,12 +1920,14 @@ namespace симулятор_физики
 				button20.Text = "время вперёд";
 				pause = false;
 				button8.Text = "пауза";
+				button02.Text = "пауза";
 				timer1.Start();
 			}
 			if (frameRewind == frame)
 			{
 				pause = true;
 				button8.Text = "запустить";
+				button02.Text = "запустить";
 				timer1.Stop();
 			}
 		}
@@ -1762,11 +2010,19 @@ namespace симулятор_физики
 			pictureBox1.Image = bitmap;
 			Вычис();
 		}
+		private void button29_Click(object sender, EventArgs e) //к. остывание
+		{
+			cooling = !cooling;
+			if (!cooling) button29.Text = "остывание: выкл";
+			else button29.Text = "остывание: вкл";
+		}
 
 		//кнопки
 		void Button01Click(object sender, EventArgs e) //нажатие на кнопку "очистить"
 		{
 			frame = 0;
+			mode = 0;
+			button4.Text = "добавление";
 			gr2.Clear(Color.White);
 			particles.Clear();
 			gr2.FillRectangle(fon.Brush, 0, 0, pictureBox1.Width, pictureBox1.Height);
@@ -1781,6 +2037,7 @@ namespace симулятор_физики
 			sk = 1;
 			mul = 1;
 			exp = -2;
+			r = 15;
 			trackingMode = false;
 			Controls.Remove(this.button03);
 		} //Button1Click() нажатие на кнопку "очистить"
@@ -1809,7 +2066,7 @@ namespace симулятор_физики
 			}
 		} //Button3Click() нажатие на кнопку "удалить"
 
-		private void button04_Click(object sender, EventArgs e) //нажатие на кнопку "настройки симуляции"
+        private void button04_Click(object sender, EventArgs e) //нажатие на кнопку "настройки симуляции"
 		{
 			label02.Visible = true;
 			button08.Visible = false;
@@ -1822,7 +2079,7 @@ namespace симулятор_физики
 			button014.Visible = false;
 		} //button4_Click() нажатие на кнопку "настройки симуляции"
 
-		private void button05_Click(object sender, EventArgs e) //нажатие на кнопку "настройки добавления"
+        private void button05_Click(object sender, EventArgs e) //нажатие на кнопку "настройки добавления"
 		{
 			button09.Visible = true;
 			button013.Visible = true;
@@ -1903,7 +2160,7 @@ namespace симулятор_физики
 			addMode = !addMode;
 			if (addMode)
 			{
-				Controls.SetChildIndex(textBox02, 0);
+				Controls.SetChildIndex(textBox02, 6);
 				label03.Visible = true;
 				textBox02.Visible = true;
 				button011.Visible = true;
@@ -1921,9 +2178,10 @@ namespace симулятор_физики
 
 		private void button010_Click(object sender, EventArgs e) //нажатие на кнопку "цветовой режим"
 		{
-			ColorMode = !ColorMode;
-			if (ColorMode) button010.Text = "цветовой режим температура";
-			else button010.Text = "цветовой режим цвет";
+			ColorMode += 1; if (ColorMode > 2) ColorMode = 0;
+			if (ColorMode == 0) button010.Text = "цветовой режим заряды";
+			if (ColorMode == 1) button010.Text = "цветовой режим цвет";
+			if (ColorMode == 2) button010.Text = "цветовой режим температура";
 		} //button10_Click() нажатие на кнопку "цветовой режим"
 
 		private void button011_Click(object sender, EventArgs e) //нажатие на кнопку "цвет"
@@ -1935,15 +2193,40 @@ namespace симулятор_физики
 
 		private void button012_Click(object sender, EventArgs e) //нажатие на кнопку "центрировать"
 		{
-			double xx = 0, yy = 0, vX = 0, vY = 0, n = 0;
+			double locX = 0, locY = 0, locVX = 0, locVY = 0, locX2 = 0, locY2 = 0, locVX2 = 0, locVY2 = 0, locM = 0;
+			int n = 0;
 			foreach (Particle p in particles) if (p.tracking) //расчёт импульса и массы выделеных частиц
-				{
-					xx += p.x * p.mass;
-					yy += p.y * p.mass;
-					vX += p.vX * p.mass;
-					vY += p.vY * p.mass;
-					n += p.mass;
-				}
+			{
+				locX += p.x * Math.Abs(p.mass); if (p.mass == 0) locX2 += p.x;
+				locY += p.y * Math.Abs(p.mass); if (p.mass == 0) locY2 += p.y;
+				locVX += p.vX * Math.Abs(p.mass); if (p.mass == 0) locVX2 += p.vX;
+				locVY += p.vY * Math.Abs(p.mass); if (p.mass == 0) locVY2 += p.vY;
+				locM += Math.Abs(p.mass);
+				n++;
+			}
+			foreach (Particle c in clusters) //расчёт импульса и массы выделеных скоплений
+			{
+				locX += c.x * Math.Abs(c.mass); if (c.mass == 0) locX2 += c.x;
+				locY += c.y * Math.Abs(c.mass);	if (c.mass == 0) locY2 += c.y;
+				locVX += c.vX * Math.Abs(c.mass); if (c.mass == 0) locVX2 += c.vX;
+				locVY += c.vY * Math.Abs(c.mass); if (c.mass == 0) locVY2 += c.vY;
+				locM += Math.Abs(c.mass);
+				n++;
+			}
+			if (n != 0) //обновление кординат камеры
+			{
+				if (locM != 0) { locX /= locM; locY /= locM; locVX /= locM; locVY /= locM; }
+				else { locX = locX2 / n; locY = locY2 / n; locVX = locVX2 / n; locVY = locVY2 / n; }
+			}
+			/*double xx = 0, yy = 0, vX = 0, vY = 0, n = 0;
+			foreach (Particle p in particles) if (p.tracking) //расчёт импульса и массы выделеных частиц
+			{
+				xx += p.x * p.mass;
+				yy += p.y * p.mass;
+				vX += p.vX * p.mass;
+				vY += p.vY * p.mass;
+				n += p.mass;
+			}
 			foreach (Particle c in clusters) //расчёт импульса и массы выделеных скоплений
 			{
 				xx += c.x * c.mass;
@@ -1955,35 +2238,37 @@ namespace симулятор_физики
 			if (n != 0)
 			{
 				xx /= n; yy /= n; vX /= n; vY /= n;
-			}
+			}*/
 			else
 			{
 				foreach (Particle p in particles) //расчёт импульса и массы всех частиц
 				{
-					xx += p.x * p.mass;
-					yy += p.y * p.mass;
-					vX += p.vX * p.mass;
-					vY += p.vY * p.mass;
-					n += p.mass;
+					locX += p.x * Math.Abs(p.mass); if (p.mass == 0) locX2 += p.x;
+					locY += p.y * Math.Abs(p.mass); if (p.mass == 0) locY2 += p.y;
+					locVX += p.vX * Math.Abs(p.mass); if (p.mass == 0) locVX2 += p.vX;
+					locVY += p.vY * Math.Abs(p.mass); if (p.mass == 0) locVY2 += p.vY;
+					locM += Math.Abs(p.mass);
+					n++;
 				}
 				if (n != 0)
 				{
-					xx /= n; yy /= n; vX /= n; vY /= n;
+					if (locM != 0) { locX /= locM; locY /= locM; locVX /= locM; locVY /= locM; }
+					else { locX = locX2 / n; locY = locY2 / n; locVX = locVX2 / n; locVY = locVY2 / n; }
 				}
 			}
 			foreach (Particle p in particles)
 			{
-				p.x -= xx;
-				p.y -= yy;
-				p.vX -= vX;
-				p.vY -= vY;
+				p.x -= locX;
+				p.y -= locY;
+				p.vX -= locVX;
+				p.vY -= locVY;
 			}
 			foreach (Particle c in clusters)
 			{
-				c.x -= xx;
-				c.y -= yy;
-				c.vX -= vX;
-				c.vY -= vY;
+				c.x -= locX;
+				c.y -= locY;
+				c.vX -= locVX;
+				c.vY -= locVY;
 			}
 			x = 0;
 			y = 0;

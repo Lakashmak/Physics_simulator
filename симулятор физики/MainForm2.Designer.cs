@@ -27,17 +27,26 @@ namespace симулятор_физики
 		private System.Windows.Forms.TextBox textBox3;
 		private System.Windows.Forms.Timer timer2;
 		private System.Windows.Forms.Button button3;
-		int label1Rigth;
-		int textBox1Rigth;
+        private System.Windows.Forms.Button button4;
+        private System.Windows.Forms.Button button5;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.TextBox textBox4;
+        private System.Windows.Forms.Label label6;
+        int button1Rigth;
+        int button2Rigth;
+        int button3Rigth;
+        int button4Rigth;
+        int button5Rigth;
+        int label1Rigth;
 		int label2Rigth;
-		int button1Rigth;
-		int button2Rigth;
 		int label3Rigth;
 		int label4Rigth;
-		int textBox2Rigth;
+        int label5Rigth;
+        int label6Rigth;
+        int textBox1Rigth;
+        int textBox2Rigth;
 		int textBox3Rigth;
-		int button3Rigth;
-        int button4Rigth;
+        int textBox4Rigth;
 
         /// <summary>
         /// Disposes resources used by the form.
@@ -92,6 +101,7 @@ namespace симулятор_физики
             this.pictureBox1.TabIndex = 0;
             this.pictureBox1.TabStop = false;
             this.pictureBox1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.PictureBox1MouseClick);
+            this.pictureBox1.MouseMove += new System.Windows.Forms.MouseEventHandler(this.pictureBox1_MouseMove);
             // 
             // timer1
             // 
@@ -164,7 +174,7 @@ namespace симулятор_физики
             this.textBox2.Name = "textBox2";
             this.textBox2.Size = new System.Drawing.Size(100, 20);
             this.textBox2.TabIndex = 8;
-            this.textBox2.Text = "100";
+            this.textBox2.Text = "5";
             // 
             // textBox3
             // 
@@ -207,6 +217,7 @@ namespace симулятор_физики
             this.button5.TabIndex = 12;
             this.button5.Text = "присвоить";
             this.button5.UseVisualStyleBackColor = true;
+            this.button5.Click += new System.EventHandler(this.button5_Click);
             // 
             // label5
             // 
@@ -263,40 +274,42 @@ namespace симулятор_физики
 		}
 		void InitializeComponent2()
 		{
-			label1Rigth = this.Width - label1.Left;
-			textBox1Rigth = this.Width - textBox1.Left;
-			label2Rigth = this.Width - label2.Left;
 			button1Rigth = this.Width - button1.Left;
 			button2Rigth = this.Width - button2.Left;
-			label3Rigth = this.Width - label3.Left;
-			label4Rigth = this.Width - label4.Left;
-			textBox2Rigth = this.Width - textBox2.Left;
-			textBox3Rigth = this.Width - textBox3.Left;
-			button3Rigth = this.Width - button3.Left;
+            button3Rigth = this.Width - button3.Left;
             button4Rigth = this.Width - button4.Left;
+            button5Rigth = this.Width - button5.Left;
+            label1Rigth = this.Width - label1.Left;
+            label2Rigth = this.Width - label2.Left;
+            label3Rigth = this.Width - label3.Left;
+			label4Rigth = this.Width - label4.Left;
+            label5Rigth = this.Width - label5.Left;
+            label6Rigth = this.Width - label6.Left;
+            textBox1Rigth = this.Width - textBox1.Left;
+            textBox2Rigth = this.Width - textBox2.Left;
+			textBox3Rigth = this.Width - textBox3.Left;
+            textBox4Rigth = this.Width - textBox4.Left;
         }
 		
 		void Сдвиг()
-		{
-			label1.Left = this.Width - label1Rigth;
-			textBox1.Left = this.Width - textBox1Rigth;
-			label2.Left = this.Width - label2Rigth;
-			button1.Left = this.Width - button1Rigth;
-			button2.Left = this.Width - button2Rigth;
-			label3.Left = this.Width - label3Rigth;
-			label4.Left = this.Width - label4Rigth;
-			textBox2.Left = this.Width - textBox2Rigth;
-			textBox3.Left = this.Width - textBox3Rigth;
-			button3.Left = this.Width - button3Rigth;
+        {
+            button1.Left = this.Width - button1Rigth;
+            button2.Left = this.Width - button2Rigth;
+            button3.Left = this.Width - button3Rigth;
             button4.Left = this.Width - button4Rigth;
+            button5.Left = this.Width - button5Rigth;
+            label1.Left = this.Width - label1Rigth;
+            label2.Left = this.Width - label2Rigth;
+            label3.Left = this.Width - label3Rigth;
+            label4.Left = this.Width - label4Rigth;
+            label5.Left = this.Width - label5Rigth;
+            label6.Left = this.Width - label6Rigth;
+            textBox1.Left = this.Width - textBox1Rigth;
+            textBox2.Left = this.Width - textBox2Rigth;
+            textBox3.Left = this.Width - textBox3Rigth;
+            textBox4.Left = this.Width - textBox4Rigth;
             pictureBox1.Width = (this.Width - 195) - ((this.Width - 195) % SizeCell);
 			pictureBox1.Height = (this.Height - 39) - ((this.Height - 39) % SizeCell);
 		}
-
-        private System.Windows.Forms.Button button4;
-        private System.Windows.Forms.Button button5;
-        private System.Windows.Forms.Label label5;
-        private System.Windows.Forms.TextBox textBox4;
-        private System.Windows.Forms.Label label6;
     }
 }
