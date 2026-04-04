@@ -1,21 +1,10 @@
-﻿/*
- * Created by SharpDevelop.
- * User: Microsoft
- * Date: 15.07.2019
- * Time: 20:50
- * 
- * To change this template use Tools | Options | Coding | Edit Standard Headers.
- */
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
 namespace симулятор_физики
 {
-	/// <summary>
-	/// Description of MainForm.
-	/// </summary>
 	public partial class MainForm : Form
 	{
 		Graphics gr;
@@ -40,8 +29,10 @@ namespace симулятор_физики
 		bool скоросветность = false;
 		bool пауза = false;
 		bool края = false;
-		bool поля = true;
+		bool поля = false;
 		bool перемотка = false;
+		bool гравитация = true;
+		bool электромагнитизм = true;
 		int режим = 0;
 		int a = 0;
 		Random rnd = new Random();
@@ -56,7 +47,7 @@ namespace симулятор_физики
 			pictureBox1.Image = bitmap;
 			timer1.Start();
 			timer2.Start();
-			AddMinm();
+			//AddMinm();
 		}
 		
 		void Timer1Tick(object sender, EventArgs e) //таймер с паузой
@@ -103,20 +94,24 @@ namespace симулятор_физики
 					for(int i3 = 5, x = 0, y = 0; i3 > 0; i3--)
 					{
 						double R = Math.Pow(Math.Pow((ч1.x-ч2.x+x),2)+Math.Pow((ч1.y-ч2.y+y),2),1.0/2.0);
-						if(R != 0)
+						if (R != 0)
 						{
-							double F = 0;
-							F = (ч1.масса)/Math.Pow(R,2);
-							double Fx = F * ((ч1.x-ч2.x+x)/R);
-							double Fy = F * ((ч1.y-ч2.y+y)/R);
-							ч2.скоростьX+=Fx;
-							ч2.скоростьY+=Fy;
-							double Fq = 0;
-							Fq = -1*(ч1.заряд*ч2.заряд)/Math.Pow(R,3);
-							Fx = Fq * ((ч1.x-ч2.x+x)/R);
-							Fy = Fq * ((ч1.y-ч2.y+y)/R);
-							ч2.скоростьX+=Fx;
-							ч2.скоростьY+=Fy;
+							if (гравитация)
+							{
+								double а = (ч1.масса) / Math.Pow(R, 2);
+								double ax = а * ((ч1.x - ч2.x + x) / R);
+								double ay = а * ((ч1.y - ч2.y + y) / R);
+								ч2.скоростьX += ax;
+								ч2.скоростьY += ay;
+							}
+							if (электромагнитизм && ч1.масса != 0 && ч2.масса != 0)
+							{
+								double а = -1 * (ч1.заряд * ч2.заряд) / Math.Pow(R, 2) / ч2.масса;
+								double ax = а * ((ч1.x - ч2.x + x) / R);
+								double ay = а * ((ч1.y - ч2.y + y) / R);
+								ч2.скоростьX += ax;
+								ч2.скоростьY += ay;
+							}
 						}
 						if(!края)
 						{
@@ -206,7 +201,7 @@ namespace симулятор_физики
 						for(int i4 = 5, x = 0, y = 0; i4 > 0; i4--)
 						{
 							double R = Math.Pow(Math.Pow((ч1.x-ч2.x+x),2)+Math.Pow((ч1.y-ч2.y+y),2),1.0/2.0);
-							if(R != 0)
+							if(R != 0 && R < 27.5 && ч1.упругость && ч2.упругость && ч1.масса != 0 && ч2.масса != 0)
 							{
 								double Fq = 0;
 								Fq = -16*ч1.масса/Math.Pow(R,3);
@@ -218,25 +213,25 @@ namespace симулятор_физики
 								{
 									if(время == 1)
 									{
-										double ckrX1=((2*R*R+1)*(ч1.скоростьX)+ч2.скоростьX)/(2*R*R+2);
-										double ckrX2=((2*R*R+1)*(ч2.скоростьX)+ч1.скоростьX)/(2*R*R+2);
-										double ckrY1=((2*R*R+1)*(ч1.скоростьY)+ч2.скоростьY)/(2*R*R+2);
-										double ckrY2=((2*R*R+1)*(ч2.скоростьY)+ч1.скоростьY)/(2*R*R+2);
-										ч2.скоростьX=ckrX2;
-										ч2.скоростьY=ckrY2;
-										ч1.скоростьX=ckrX1;
-										ч1.скоростьY=ckrY1;
+										double ckrX1 = ч1.скоростьX*(2*R*R+1+ч2.скоростьX*ч2.масса/ч1.скоростьX/ч1.масса)/(2*R*R+2);
+										double ckrX2 = ч2.скоростьX*(2*R*R+1+ч1.скоростьX*ч1.масса/ч2.скоростьX/ч2.масса)/(2*R*R+2);
+										double ckrY1 = ч1.скоростьY*(2*R*R+1+ч2.скоростьY*ч2.масса/ч1.скоростьY/ч1.масса)/(2*R*R+2);
+										double ckrY2 = ч2.скоростьY*(2*R*R+1+ч1.скоростьY*ч1.масса/ч2.скоростьY/ч2.масса)/(2*R*R+2);
+										ч2.скоростьX = ckrX2;
+										ч2.скоростьY = ckrY2;
+										ч1.скоростьX = ckrX1;
+										ч1.скоростьY = ckrY1;
 									}
 									if(время == -1)
 									{
-										double ckrX1=((2*R*R+2)*ч1.скоростьX-ч2.скоростьX)/(2*R*R+1);
-										double ckrX2=((2*R*R+2)*ч2.скоростьX-ч1.скоростьX)/(2*R*R+1);
-										double ckrY1=((2*R*R+2)*ч1.скоростьY-ч2.скоростьY)/(2*R*R+1);
-										double ckrY2=((2*R*R+2)*ч2.скоростьY-ч1.скоростьY)/(2*R*R+1);
-										ч2.скоростьX=ckrX2;
-										ч2.скоростьY=ckrY2;
-										ч1.скоростьX=ckrX1;
-										ч1.скоростьY=ckrY1;
+										double ckrX1 = ч1.скоростьX*(2*R*R+2-ч2.скоростьX*ч2.масса/ч1.скоростьX/ч1.масса)/(2*R*R+1);
+										double ckrX2 = ч2.скоростьX*(2*R*R+2-ч1.скоростьX*ч1.масса/ч2.скоростьX/ч2.масса)/(2*R*R+1);
+										double ckrY1 = ч1.скоростьY*(2*R*R+2-ч2.скоростьY*ч2.масса/ч1.скоростьY/ч1.масса)/(2*R*R+1);
+										double ckrY2 = ч2.скоростьY*(2*R*R+2-ч1.скоростьY*ч1.масса/ч2.скоростьY/ч2.масса)/(2*R*R+1);
+										ч2.скоростьX = ckrX2;
+										ч2.скоростьY = ckrY2;
+										ч1.скоростьX = ckrX1;
+										ч1.скоростьY = ckrY1;
 									}
 								}
 							}
@@ -328,7 +323,8 @@ namespace симулятор_физики
 											ч2.скоростьX = ч1.скоростьX;
 											ч2.скоростьY = ч1.скоростьY;
 										}
-										список.Add(new частица(gr,(ч1.x+ч2.x)/2,(ч1.y+ч2.y)/2,ч1.скоростьX,ч1.скоростьY,ч1.масса+ч2.масса,ч1.заряд+ч2.заряд,(ч1.время+ч2.время)/2,10,ч1.упругость||ч2.упругость,false,время));
+										if (ч1.масса >= ч2.масса) список.Add(new частица(gr,(ч1.x+ч2.x)/2,(ч1.y+ч2.y)/2,ч1.скоростьX,ч1.скоростьY,ч1.масса+ч2.масса,ч1.заряд+ч2.заряд,(ч1.время+ч2.время)/2,10,ч1.упругость,false,время));
+										if (ч1.масса < ч2.масса) список.Add(new частица(gr,(ч1.x+ч2.x)/2,(ч1.y+ч2.y)/2,ч1.скоростьX,ч1.скоростьY,ч1.масса+ч2.масса,ч1.заряд+ч2.заряд,(ч1.время+ч2.время)/2,10,ч2.упругость,false,время));
 									}
 									if(ч1.скоросветность)
 									{
@@ -445,11 +441,11 @@ namespace симулятор_физики
 		{
 			if(!закреплённость)
 			{
-				список.Add(new частица(gr,pos.X,pos.Y,0,0,Convert.ToDouble(textBox1.Text),10*Convert.ToDouble(textBox2.Text),Convert.ToDouble(textBox4.Text),10,упругость,скоросветность,время));
+				список.Add(new частица(gr,pos.X,pos.Y,0,0,Convert.ToDouble(textBox1.Text),Convert.ToDouble(textBox2.Text),Convert.ToDouble(textBox4.Text),10,упругость,скоросветность,время));
 			}
 			if(закреплённость)
 			{
-				список.Add(new частица(gr,pos.X,pos.Y,0,0,Convert.ToDouble(textBox1.Text),10*Convert.ToDouble(textBox2.Text),Convert.ToDouble(textBox4.Text),2,упругость,скоросветность,время));
+				список.Add(new частица(gr,pos.X,pos.Y,0,0,Convert.ToDouble(textBox1.Text),Convert.ToDouble(textBox2.Text),Convert.ToDouble(textBox4.Text),2,упругость,скоросветность,время));
 			}
 			gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
 			foreach(частица ч1 in список) //прорисовка
@@ -549,12 +545,12 @@ namespace симулятор_физики
 			{
 				if(ч1.масса >= Convert.ToDouble(textBox5.Text) && ч1.масса <= Convert.ToDouble(textBox6.Text))
 				{
-					if(ч1.заряд >= Convert.ToDouble(textBox7.Text)*10 && ч1.заряд <= Convert.ToDouble(textBox8.Text)*10)
+					if(ч1.заряд >= Convert.ToDouble(textBox7.Text) && ч1.заряд <= Convert.ToDouble(textBox8.Text))
 					{
 						if(ч1.время >= Convert.ToDouble(textBox9.Text) && ч1.время <= Convert.ToDouble(textBox10.Text))
 						{
 							ч1.масса = Convert.ToDouble(textBox1.Text);
-							ч1.заряд = Convert.ToDouble(textBox2.Text)*10;
+							ч1.заряд = Convert.ToDouble(textBox2.Text);
 							ч1.время = Convert.ToInt32(textBox4.Text);
 							ч1.Цвет();
 						}
@@ -584,45 +580,46 @@ namespace симулятор_физики
 			double Зот = 0;
 			double Зmax = 0;
 			double Зmin = 0;
-			double Vec = 0;
+			double Pсм = 0;
 			double V = 0;
-			double Vmax = 0;
-			double Vmin = -1;
-			double Vx = 0;
-			double Vy = 0;
+			double P = 0;
+			double Po = 0;
+			double Px = 0;
+			double Py = 0;
+			double Pmax = 0;
+			double Pmin = -1;
 			int i = 0;
 			foreach(частица ч1 in список) //расчёт
 			{
 				V = Math.Pow(Math.Pow(ч1.скоростьX,2)+Math.Pow(ч1.скоростьY,2),1.0/2.0);
-				Vec+= V;
-				Мо+=ч1.масса;
-				Зо+=ч1.заряд;
-				if(ч1.заряд > Зпо || i == 0)Зmax=ч1.заряд;
-				if(ч1.заряд < Зот || i == 0)Зmin=ч1.заряд;
-				if(ч1.масса > Мax || i == 0)Мax=ч1.масса;
-				if(ч1.масса < Мin || i == 0)Мin=ч1.масса;
-				if(ч1.заряд > 0)Зпо+=ч1.заряд;
-				if(ч1.заряд < 0)Зот+=ч1.заряд;
-				if(ч1.масса > 0)Мпо+=ч1.масса;
-				if(ч1.масса < 0)Мот+=ч1.масса;
-				if(V > Vmax)Vmax = V;
-				if(V < Vmin || Vmin == -1)Vmin = V;
-				if(V != 0)
-				{
-					Vx+=ч1.скоростьX/V;
-					Vy+=ч1.скоростьY/V;
-				}
+				P = V * ч1.масса;
+				Pсм += P;
+				Px += ч1.скоростьX * ч1.масса;
+				Py += ч1.скоростьY * ч1.масса;
+				Мо += ч1.масса;
+				Зо += ч1.заряд;
+				if(ч1.заряд > Зпо || i == 0)Зmax = ч1.заряд;
+				if(ч1.заряд < Зот || i == 0)Зmin = ч1.заряд;
+				if(ч1.масса > Мax || i == 0)Мax = ч1.масса;
+				if(ч1.масса < Мin || i == 0)Мin = ч1.масса;
+				if(ч1.заряд > 0)Зпо += ч1.заряд;
+				if(ч1.заряд < 0)Зот += ч1.заряд;
+				if(ч1.масса > 0)Мпо += ч1.масса;
+				if(ч1.масса < 0)Мот += ч1.масса;
+				if(P > Pmax)Pmax = P;
+				if(P < Pmin || Pmin == -1)Pmin = P;
 				i++;
 			}
+			Po = Math.Pow(Math.Pow(Px, 2) + Math.Pow(Py, 2), 1.0 / 2.0);
 			label12.Text = "частиц: "+ i; //вывод
 			if(i == 0)i = 1;
-			if(Vmin == -1)Vmin = 0;
+			if(Pmin == -1)Pmin = 0;
 			Мср = Мо/i;
 			Зср = Зо/i;
 			label15.Text = "кадр: "+кадр;
-			label10.Text = "масса\nобщяя: "+ Мо +"\nсредняя: "+ Мср +"\nмаксимальная: "+ Мax +"\nминимальная: "+ Мin +"\nположительная: "+ Мпо +"\nотрицательная: "+ Мот;
-			label11.Text = "заряд\nобщий: "+ Зо/10 +"\nсредний: "+ Зср/10 +"\nмаксимальный: "+ Зmax/10 +"\nминимальный: "+ Зmin/10 +"\nположительный: "+ Зпо/10 +"\nотрицательный: "+ Зот/10;
-			label13.Text = "скорость\nобъщяя: "+ Vec +"\nсредняя: "+ Vec/i +"\nмакс: "+ Vmax +"\nмин: "+ Vmin +"\nср X: "+ Vx/i +"\nср Y: "+ Vy/i;
+			label10.Text = "МАССА\nобщяя: "+ Мо +"\nсредняя: "+ Мср +"\nмаксимальная: "+ Мax +"\nминимальная: "+ Мin +"\nположительная: "+ Мпо +"\nотрицательная: "+ Мот;
+			label11.Text = "ЗАРЯД\nобщий: "+ Зо +"\nсредний: "+ Зср +"\nмаксимальный: "+ Зmax +"\nминимальный: "+ Зmin +"\nположительный: "+ Зпо +"\nотрицательный: "+ Зот;
+			label13.Text = "ИМПУЛЬС\nобщий: " + Po + "\nсумма модулей: " + Pсм +"\nсредние модулей: "+ Pсм/i +"\nмакс: "+ Pmax +"\nмин: "+ Pmin;
 			return i;
 		}
 		
@@ -701,7 +698,7 @@ namespace симулятор_физики
 				{
 					int x = rnd.Next(0,pictureBox1.Width);
 					int y = rnd.Next(0,pictureBox1.Height);
-					список.Add(new частица(gr,x,y,0,0,rnd.Next(-1,2)*10,rnd.Next(-1,2)*100,Convert.ToDouble(textBox4.Text),10,Convert.ToBoolean(rnd.Next(0,2)),Convert.ToBoolean(rnd.Next(0,2)),время));
+					список.Add(new частица(gr,x,y,0,0,rnd.Next(-1,2)*10,rnd.Next(-1,2)*10,Convert.ToDouble(textBox4.Text),10,Convert.ToBoolean(rnd.Next(0,2)),Convert.ToBoolean(rnd.Next(0,2)),время));
 				}
 			}
 			if(!рандомнасть)
@@ -710,7 +707,7 @@ namespace симулятор_физики
 				{
 					int x = rnd.Next(0,pictureBox1.Width);
 					int y = rnd.Next(0,pictureBox1.Height);
-					список.Add(new частица(gr,x,y,0,0,Convert.ToDouble(textBox1.Text),10*Convert.ToDouble(textBox2.Text),Convert.ToDouble(textBox4.Text),10,упругость,скоросветность,время));
+					список.Add(new частица(gr,x,y,0,0,Convert.ToDouble(textBox1.Text),Convert.ToDouble(textBox2.Text),Convert.ToDouble(textBox4.Text),10,упругость,скоросветность,время));
 				}
 			}
 			gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
@@ -901,7 +898,7 @@ namespace симулятор_физики
 			{
 				int x = rnd.Next(0,pictureBox1.Width);
 				int y = rnd.Next(0,pictureBox1.Height);
-				мнимыеЗ.Add(new частица(gr,x,y,0,0,0,10,0,5,false,false,время));
+				мнимыеЗ.Add(new частица(gr,x,y,0,0,1,2*(rnd.Next(0,2)-0.5),0,5,false,false,время));
 				x = rnd.Next(0,pictureBox1.Width);
 				y = rnd.Next(0,pictureBox1.Height);
 				мнимыеМ.Add(new частица(gr,x,y,0,0,1,0,0,5,false,false,время));
@@ -915,21 +912,20 @@ namespace симулятор_физики
 				gr.FillRectangle(fon.Brush,0,0,pictureBox1.Width,pictureBox1.Height);
 				foreach(частица ч1 in список)
 				{
-					foreach(частица ч2 in мнимыеМ) //расчёт прорисовки гравитационного поля
+					foreach (частица ч2 in мнимыеМ) //расчёт прорисовки гравитационного поля
 					{
 						int x = rnd.Next(0,pictureBox1.Width);
 						int y = rnd.Next(0,pictureBox1.Height);
 						for(int i3 = 5, x1 = 0, y1 = 0; i3 > 0; i3--)
 						{
 							double R = Math.Pow(Math.Pow((ч1.x-ч2.x+x1),2)+Math.Pow((ч1.y-ч2.y+y1),2),1.0/2.0);
-							if(R != 0)
+							if(R != 0 && гравитация)
 							{
-								double F = 0;
-								F = (ч1.масса)/Math.Pow(R,2);
-								double Fx = F * ((ч1.x-ч2.x+x1)/R);
-								double Fy = F * ((ч1.y-ч2.y+y1)/R);
-								ч2.скоростьX+=Fx*1000;
-								ч2.скоростьY+=Fy*1000;
+								double a = (ч1.масса) / Math.Pow(R, 2);
+								double ax = a * ((ч1.x - ч2.x + x1) / R);
+								double ay = a * ((ч1.y - ч2.y + y1) / R);
+								ч2.скоростьX += ax * 10000;
+								ч2.скоростьY += ay * 10000;
 							}
 							if(!края)
 							{
@@ -959,14 +955,13 @@ namespace симулятор_физики
 						for(int i3 = 5, x1 = 0, y1 = 0; i3 > 0; i3--)
 						{
 							double R = Math.Pow(Math.Pow((ч1.x-ч2.x+x1),2)+Math.Pow((ч1.y-ч2.y+y1),2),1.0/2.0);
-							if(R != 0)
+							if(R != 0 && электромагнитизм)
 							{
-								double Fq = 0;
-								Fq = -1*(ч1.заряд*ч2.заряд)/Math.Pow(R,3);
-								double Fx = Fq * ((ч1.x-ч2.x+x1)/R);
-								double Fy = Fq * ((ч1.y-ч2.y+y1)/R);
-								ч2.скоростьX+=Fx*1000;
-								ч2.скоростьY+=Fy*1000;
+								double a = -1 * (ч1.заряд * ч2.заряд) / Math.Pow(R, 2) / ч2.масса;
+								double ax = a * ((ч1.x - ч2.x + x1) / R);
+								double ay = a * ((ч1.y - ч2.y + y1) / R);
+								ч2.скоростьX += ax * 5000;
+								ч2.скоростьY += ay * 5000;
 							}
 							if(!края)
 							{
@@ -994,29 +989,29 @@ namespace симулятор_физики
 				{
 					int x = rnd.Next(0,pictureBox1.Width);
 					int y = rnd.Next(0,pictureBox1.Height);
-					if(ч1.x < 5 || ч1.x > pictureBox1.Width-5 || ч1.y < 5 || ч1.y > pictureBox1.Height-5 || rnd.Next(0,11) == 0)
+					if(ч1.x < 5 || ч1.x > pictureBox1.Width-5 || ч1.y < 5 || ч1.y > pictureBox1.Height-5 || ч1.d == 2)
 					{
 						ч1.x=x;
 						ч1.y=y;
 						ч1.скоростьX=0;
 						ч1.скоростьY=0;
 					}
-					ч1.Движ(макскорость,ускорение);
-					ч1.Draw(pictureBox1.Height,pictureBox1.Width);
+					ч1.Движ(макскорость, ускорение);
+					ч1.Draw(pictureBox1.Height, pictureBox1.Width);
 				}
 				foreach(частица ч1 in мнимыеЗ) //телепортация фотэлонов
 				{
 					int x = rnd.Next(0,pictureBox1.Width);
 					int y = rnd.Next(0,pictureBox1.Height);
-					if(ч1.x < 5 || ч1.x > pictureBox1.Width-5 || ч1.y < 5 || ч1.y > pictureBox1.Height-5 || rnd.Next(0,11) == 0)
+					if (ч1.x < 5 || ч1.x > pictureBox1.Width - 5 || ч1.y < 5 || ч1.y > pictureBox1.Height - 5 || ч1.d == 2)
 					{
-						ч1.x=x;
-						ч1.y=y;
-						ч1.скоростьX=0;
-						ч1.скоростьY=0;
+						ч1.x = x;
+						ч1.y = y;
+						ч1.скоростьX = 0;
+						ч1.скоростьY = 0;
 					}
-					ч1.Движ(макскорость,ускорение);
-					ч1.Draw(pictureBox1.Height,pictureBox1.Width);
+					ч1.Движ(макскорость, ускорение);
+					ч1.Draw(pictureBox1.Height, pictureBox1.Width);
 				}
 				foreach(частица ч1 in список) //автодобовление частиц
 				{
@@ -1044,14 +1039,14 @@ namespace симулятор_физики
 						{
 							int x = rnd.Next(0,pictureBox1.Width);
 							int y = rnd.Next(0,pictureBox1.Height);
-							список.Add(new частица(gr,x,y,0,0,rnd.Next(-1,2)*10,rnd.Next(-1,2)*100,Convert.ToDouble(textBox4.Text),10,упругость,скоросветность,время));
+							список.Add(new частица(gr,x,y,0,0,rnd.Next(-1,2)*10,rnd.Next(-1,2)*10,Convert.ToDouble(textBox4.Text),10,упругость,скоросветность,время));
 						}
 					}
 					if(!рандомнасть) //если определённые
 					{
 						int x = rnd.Next(0,pictureBox1.Width);
 						int y = rnd.Next(0,pictureBox1.Height);
-						список.Add(new частица(gr,x,y,0,0,Convert.ToDouble(textBox1.Text),10*Convert.ToDouble(textBox2.Text),Convert.ToDouble(textBox4.Text),10,упругость,скоросветность,время));
+						список.Add(new частица(gr,x,y,0,0,Convert.ToDouble(textBox1.Text),Convert.ToDouble(textBox2.Text),Convert.ToDouble(textBox4.Text),10,упругость,скоросветность,время));
 					}
 				}
 				foreach(частица ч1 in список) //прорисовка
@@ -1064,11 +1059,11 @@ namespace симулятор_физики
 		}
 		
 		
-		void Button22Click(object sender, EventArgs e)
+		void Button22Click(object sender, EventArgs e) //к. ускорение
 		{
 			ускорение=Convert.ToDouble(textBox12.Text);
 		}
-		void Button21Click(object sender, EventArgs e)
+		void Button21Click(object sender, EventArgs e) //к. время
 		{
 			a=1;
 			перемотка = true;
@@ -1096,7 +1091,7 @@ namespace симулятор_физики
 				timer1.Stop();
 			}
 		}
-		void Button23Click(object sender, EventArgs e)
+		void Button23Click(object sender, EventArgs e) //к. ускорение времяни
 		{
 			усквремя = Convert.ToDouble(textBox14.Text);
 			if(усквремя < 1)
@@ -1108,6 +1103,36 @@ namespace симулятор_физики
 			{
 				textBox14.Text=""+Convert.ToInt32(усквремя);
 				timer1.Interval=1;
+			}
+		}
+		void button24_Click(object sender, EventArgs e) //к. гравитация
+		{
+			int i = 0;
+			if (гравитация == true)
+			{
+				гравитация = false;
+				button24.Text = "грав-ация: выкл";
+				i = 1;
+			}
+			if (гравитация == false && i == 0)
+			{
+				гравитация = true;
+				button24.Text = "гравитация: вкл";
+			}
+		}
+		void button25_Click(object sender, EventArgs e) //к. электромагнитизм
+		{
+			int i = 0;
+			if (электромагнитизм == true)
+			{
+				электромагнитизм = false;
+				button25.Text = "элек-тизм: выкл";
+				i = 1;
+			}
+			if (электромагнитизм == false && i == 0)
+			{
+				электромагнитизм = true;
+				button25.Text = "элект-тизм: вкл";
 			}
 		}
 	}

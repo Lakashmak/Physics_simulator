@@ -94,6 +94,8 @@ namespace симулятор_физики
 			this.label17 = new System.Windows.Forms.Label();
 			this.textBox14 = new System.Windows.Forms.TextBox();
 			this.button23 = new System.Windows.Forms.Button();
+			this.button24 = new System.Windows.Forms.Button();
+			this.button25 = new System.Windows.Forms.Button();
 			((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
 			this.SuspendLayout();
 			// 
@@ -101,7 +103,7 @@ namespace симулятор_физики
 			// 
 			this.pictureBox1.Location = new System.Drawing.Point(0, 0);
 			this.pictureBox1.Name = "pictureBox1";
-			this.pictureBox1.Size = new System.Drawing.Size(865, 724);
+			this.pictureBox1.Size = new System.Drawing.Size(865, 692);
 			this.pictureBox1.TabIndex = 0;
 			this.pictureBox1.TabStop = false;
 			this.pictureBox1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.PictureBox1MouseClick);
@@ -172,7 +174,7 @@ namespace симулятор_физики
 			this.label3.Name = "label3";
 			this.label3.Size = new System.Drawing.Size(100, 23);
 			this.label3.TabIndex = 1;
-			this.label3.Text = "время";
+			this.label3.Text = "время жизни";
 			this.label3.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 			// 
 			// textBox4
@@ -265,7 +267,7 @@ namespace симулятор_физики
 			this.label9.Name = "label9";
 			this.label9.Size = new System.Drawing.Size(100, 23);
 			this.label9.TabIndex = 1;
-			this.label9.Text = "время";
+			this.label9.Text = "время жизни";
 			this.label9.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 			// 
 			// textBox5
@@ -334,23 +336,23 @@ namespace симулятор_физики
 			// 
 			// label10
 			// 
-			this.label10.Location = new System.Drawing.Point(887, 416);
+			this.label10.Location = new System.Drawing.Point(887, 387);
 			this.label10.Name = "label10";
 			this.label10.Size = new System.Drawing.Size(326, 93);
 			this.label10.TabIndex = 13;
-			this.label10.Text = "масса";
+			this.label10.Text = "МАССА";
 			// 
 			// label11
 			// 
-			this.label11.Location = new System.Drawing.Point(887, 509);
+			this.label11.Location = new System.Drawing.Point(887, 480);
 			this.label11.Name = "label11";
 			this.label11.Size = new System.Drawing.Size(326, 93);
 			this.label11.TabIndex = 14;
-			this.label11.Text = "заряд";
+			this.label11.Text = "ЗАРЯД";
 			// 
 			// label12
 			// 
-			this.label12.Location = new System.Drawing.Point(887, 695);
+			this.label12.Location = new System.Drawing.Point(887, 666);
 			this.label12.Name = "label12";
 			this.label12.Size = new System.Drawing.Size(208, 15);
 			this.label12.TabIndex = 15;
@@ -388,11 +390,11 @@ namespace симулятор_физики
 			// 
 			// label13
 			// 
-			this.label13.Location = new System.Drawing.Point(887, 602);
+			this.label13.Location = new System.Drawing.Point(887, 573);
 			this.label13.Name = "label13";
 			this.label13.Size = new System.Drawing.Size(326, 93);
 			this.label13.TabIndex = 19;
-			this.label13.Text = "скорость";
+			this.label13.Text = "ИМПУЛЬС";
 			// 
 			// button9
 			// 
@@ -439,7 +441,7 @@ namespace симулятор_физики
 			// button13
 			// 
 			this.button13.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-			this.button13.Location = new System.Drawing.Point(1036, 695);
+			this.button13.Location = new System.Drawing.Point(1036, 666);
 			this.button13.Name = "button13";
 			this.button13.Size = new System.Drawing.Size(69, 24);
 			this.button13.TabIndex = 24;
@@ -449,7 +451,7 @@ namespace симулятор_физики
 			// 
 			// textBox11
 			// 
-			this.textBox11.Location = new System.Drawing.Point(979, 695);
+			this.textBox11.Location = new System.Drawing.Point(979, 666);
 			this.textBox11.Multiline = true;
 			this.textBox11.Name = "textBox11";
 			this.textBox11.Size = new System.Drawing.Size(51, 24);
@@ -478,7 +480,7 @@ namespace симулятор_физики
 			// button15
 			// 
 			this.button15.Font = new System.Drawing.Font("Microsoft Sans Serif", 6.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-			this.button15.Location = new System.Drawing.Point(1111, 696);
+			this.button15.Location = new System.Drawing.Point(1111, 667);
 			this.button15.Name = "button15";
 			this.button15.Size = new System.Drawing.Size(102, 23);
 			this.button15.TabIndex = 28;
@@ -627,11 +629,35 @@ namespace симулятор_физики
 			this.button23.UseVisualStyleBackColor = true;
 			this.button23.Click += new System.EventHandler(this.Button23Click);
 			// 
+			// button24
+			// 
+			this.button24.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+			this.button24.Location = new System.Drawing.Point(1099, 417);
+			this.button24.Name = "button24";
+			this.button24.Size = new System.Drawing.Size(102, 23);
+			this.button24.TabIndex = 41;
+			this.button24.Text = "гравитация: вкл";
+			this.button24.UseVisualStyleBackColor = true;
+			this.button24.Click += new System.EventHandler(this.button24_Click);
+			// 
+			// button25
+			// 
+			this.button25.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
+			this.button25.Location = new System.Drawing.Point(1099, 446);
+			this.button25.Name = "button25";
+			this.button25.Size = new System.Drawing.Size(102, 23);
+			this.button25.TabIndex = 42;
+			this.button25.Text = "элект-тизм: вкл";
+			this.button25.UseVisualStyleBackColor = true;
+			this.button25.Click += new System.EventHandler(this.button25_Click);
+			// 
 			// MainForm
 			// 
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-			this.ClientSize = new System.Drawing.Size(1220, 724);
+			this.ClientSize = new System.Drawing.Size(1220, 692);
+			this.Controls.Add(this.button25);
+			this.Controls.Add(this.button24);
 			this.Controls.Add(this.button23);
 			this.Controls.Add(this.label17);
 			this.Controls.Add(this.label16);
@@ -688,7 +714,7 @@ namespace симулятор_физики
 			this.Controls.Add(this.label1);
 			this.Controls.Add(this.pictureBox1);
 			this.Name = "MainForm";
-			this.Text = "симулятор физики";
+			this.Text = "симулятор частиц";
 			((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
 			this.ResumeLayout(false);
 			this.PerformLayout();
@@ -751,5 +777,7 @@ namespace симулятор_физики
 		private System.Windows.Forms.Label label17;
 		private System.Windows.Forms.TextBox textBox14;
 		private System.Windows.Forms.Button button23;
-	}
+        private System.Windows.Forms.Button button24;
+        private System.Windows.Forms.Button button25;
+    }
 }

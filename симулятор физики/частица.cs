@@ -32,10 +32,12 @@ namespace симулятор_физики
 		public double энергия;
 		public int диаметор;
 		public int В;
+		public int d;
 		public Pen цвет;
 		public Graphics gr;
 		public RectangleF облость;
-		
+
+
 		public частица(Graphics gr, double x, double y, double скоростьX, double скоростьY, double масса, double заряд, double время, int диаметор, bool упругость, bool скоросветность, int В)
 		{
 			this.gr=gr;
@@ -51,6 +53,7 @@ namespace симулятор_физики
 			this.диаметор=диаметор;
 			this.В=В;
 			энергия = 0;
+			d = 0;
 			цвет = new Pen(Color.White);
 			Цвет();
 		}
@@ -70,6 +73,7 @@ namespace симулятор_физики
 			this.диаметор=диаметор;
 			this.энергия=энергия;
 			this.В=В;
+			d = 0;
 			цвет = new Pen(Color.White);
 			Цвет();
 		}
@@ -129,7 +133,10 @@ namespace симулятор_физики
 				{
 					if(диаметор == 5)
 					{
-						x1=x;
+						if (d == 0)d = 1;
+						if (d == 1)d = 2;
+						if (d == 2)d = 0;
+						x1 =x;
 						y1=y;
 						c=10;
 					}

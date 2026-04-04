@@ -24,32 +24,43 @@ namespace симулятор_физики
 		public float y;
 		public double z;
 		public double скоростьZ;
-		public волна(Graphics gr, float x, float y)
+		public int SizeCell;
+		public волна(Graphics gr, float x, float y, int SizeCell)
 		{
 			this.gr=gr;
 			this.x=x;
 			this.y=y;
+			this.SizeCell=SizeCell;
 			цвет = new Pen(Color.White);
 		}
 		public void Draw()
 		{
-			gr.FillRectangle(цвет.Brush,x,y,10,10);
+			int r1 =Convert.ToInt32(z+255);
+			if(r1<0)r1=0;
+			if(r1>255)r1=255;
+			int g1 =Convert.ToInt32(-z+255);
+			if(g1<0)g1=0;
+			if(g1>255)g1=255;
+			int b1 =Convert.ToInt32(-z+255);
+			if(b1<0)b1=0;
+			if(b1>255)b1=255;
+			int r2 =Convert.ToInt32(скоростьZ/2+255);
+			if(r2<0)r2=0;
+			if(r2>255)r2=255;
+			int g2 =Convert.ToInt32(скоростьZ+255);
+			if(g2<0)g2=0;
+			if(g2>255)g2=255;
+			int b2 =Convert.ToInt32(-скоростьZ+255);
+			if(b2<0)b2=0;
+			if(b2>255)b2=255;
+			цвет.Color=Color.FromArgb(255,(r1+r2)/2,(g1+g2)/2,(b1+b2)/2);
+			if(z>10000000||z<-10000000)z=0;
+			gr.FillRectangle(цвет.Brush,x,y,SizeCell,SizeCell);
 		}
 		
 		public void Движ()
 		{
 			z+=скоростьZ;
-			int r =Convert.ToInt32(z+255);
-			if(r<0)r=0;
-			if(r>255)r=255;
-			int g =Convert.ToInt32(-z+255);
-			if(g<0)g=0;
-			if(g>255)g=255;
-			int b =Convert.ToInt32(-z+255);
-			if(b<0)b=0;
-			if(b>255)b=255;
-			цвет.Color=Color.FromArgb(255,r,g,b);
-			if(z>10000000||z<-10000000)z=0;
 			Draw();
 		}
 	}
