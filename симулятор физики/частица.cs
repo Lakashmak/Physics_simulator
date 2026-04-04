@@ -18,53 +18,56 @@ namespace симулятор_физики
 	/// </summary>
 	public class частица
 	{
-		public double x;
-		public double y;
-		public double x1;
+		public double x; //местоположение по горизантали
+		public double y; //местоположение по directionTimeертикали
+		public double x1; //предидущее местоположение
 		public double y1;
-		public double speedX;
+		public double speedX; //скорость
 		public double speedY;
-		public double mass;
-		public double charge;
-		public double time;
-		public bool springiness;
-		public bool speedLight;
-		public double energy;
-		public int diameter;
-		public int В;
-		public int d;
-		public Pen color;
-		public Graphics gr;
-		public RectangleF area;
+		public double repulsion; //отталкивание
+		public double mass; //масса
+		public double charge; //заряд
+		public double time; //directionTimeремя жизни
+		public bool springiness; //упругость
+		public bool speedLight; //скоросdirectionTimeетность
+		public double energy; //энергия
+		public int diameter; //диаметр
+		public int directionTime; //направление времени
+		public int d; //
+		public Pen color; //цdirectionTimeет
+		public Graphics gr; //копия отрисоdirectionTimeщика
+		public RectangleF area; //
 
 
-		public частица(Graphics gr, double x, double y, double speedX, double speedY, double mass, double charge, double time, int diameter, bool springiness, bool speedLight, int В)
+		public частица(Graphics gr, double x, double y, double speedX, double speedY, double repulsion, double mass, double charge, double time, int diameter, bool springiness, bool speedLight, int directionTime)
 		{
 			this.gr=gr;
 			this.x=x;
 			this.y=y;
 			this.speedX=speedX;
 			this.speedY=speedY;
+			this.repulsion=repulsion;
 			this.mass=mass;
 			this.charge=charge;
 			this.time=time;
 			this.springiness=springiness;
 			this.speedLight=speedLight;
 			this.diameter=diameter;
-			this.В=В;
+			this.directionTime=directionTime;
 			energy = 0;
 			d = 0;
 			color = new Pen(Color.White);
 			ColorDef();
 		}
 		
-		public частица(Graphics gr, double x, double y, double speedX, double speedY, double mass, double charge, double time, int diameter, double energy, bool springiness, bool speedLight, int В)
+		public частица(Graphics gr, double x, double y, double speedX, double speedY, double repulsion, double mass, double charge, double time, int diameter, double energy, bool springiness, bool speedLight, int directionTime)
 		{
 			this.gr=gr;
 			this.x=x;
 			this.y=y;
 			this.speedX=speedX;
 			this.speedY=speedY;
+			this.repulsion=repulsion;
 			this.mass=mass;
 			this.charge=charge;
 			this.time=time;
@@ -72,7 +75,7 @@ namespace симулятор_физики
 			this.speedLight=speedLight;
 			this.diameter=diameter;
 			this.energy=energy;
-			this.В=В;
+			this.directionTime=directionTime;
 			d = 0;
 			color = new Pen(Color.White);
 			ColorDef();
@@ -108,25 +111,25 @@ namespace симулятор_физики
 				}
 				else
 				{
-					x = 0;
-					y = 0;
+					x = W/2;
+					y = H/2;
 					speedX = 0;
 					speedY = 0;
 				}
 			}
 			else
 			{
-				x = 0;
-				y = 0;
+				x = W/2;
+				y = H/2;
 				speedX = 0;
 				speedY = 0;
 			}
 		}
 		
-		public void Move(double c,double ускорение)
+		public void Move(double c,double acceleration)
 		{
-			speedX*=ускорение;
-			speedY*=ускорение;
+			speedX*=acceleration;
+			speedY*=acceleration;
 			if(diameter != 2)
 			{
 				if(!speedLight && c > 0)
@@ -170,8 +173,8 @@ namespace симулятор_физики
 				}
 				if(speedLight && c != 0)
 				{
-					x+=speedX*В;
-					y+=speedY*В;
+					x+=speedX*directionTime;
+					y+=speedY*directionTime;
 				}
 			}
 			time-=1;
