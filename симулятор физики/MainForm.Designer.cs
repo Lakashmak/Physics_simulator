@@ -714,7 +714,8 @@ namespace симулятор_физики
 			this.Controls.Add(this.label1);
 			this.Controls.Add(this.pictureBox1);
 			this.Name = "MainForm";
-			this.Text = "симулятор частиц";
+			this.ShowIcon = false;
+			this.Text = "Cимулятор частиц";
 			((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
 			this.ResumeLayout(false);
 			this.PerformLayout();
