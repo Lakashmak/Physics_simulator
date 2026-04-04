@@ -13,6 +13,7 @@ namespace симулятор_физики
 		int SizeCell = 10;
 		bool pause = false;
 		bool grid = false;
+		bool mode = true;
 		List<волна> list = new List<волна>();
 		public MainForm2()
 		{
@@ -64,7 +65,7 @@ namespace симулятор_физики
 			}
 			foreach(волна ч1 in list)
 			{
-				ч1.Move();
+				ч1.Move(mode);
 			}
 			pictureBox1.Image = bitmap;
 		}
@@ -121,7 +122,7 @@ namespace симулятор_физики
 		{
 			foreach(волна ч1 in list)
 			{
-				ч1.Draw();
+				ч1.Draw(mode);
 			}
 			pictureBox1.Image = bitmap;
 		}
@@ -135,5 +136,18 @@ namespace симулятор_физики
 			}
 			gr.Clear(background.Color);
 		}
-	}
+
+        private void button4_Click(object sender, EventArgs e)
+        {
+			mode = !mode;
+			if (mode) background.Color = Color.FromArgb(255, 0, 0, 0);
+			else background.Color = Color.FromArgb(255, 127, 127, 127);
+			foreach (волна ч1 in list)
+			{
+				if (grid) ч1.SizeCell = SizeCell - 1;
+				else ч1.SizeCell = SizeCell;
+			}
+			gr.Clear(background.Color);
+		}
+    }
 }

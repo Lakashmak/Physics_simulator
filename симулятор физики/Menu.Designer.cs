@@ -87,11 +87,11 @@ namespace симулятор_физики
 			// 
 			// label1
 			// 
-			this.label1.Location = new System.Drawing.Point(263, 173);
+			this.label1.Location = new System.Drawing.Point(245, 173);
 			this.label1.Name = "label1";
-			this.label1.Size = new System.Drawing.Size(153, 21);
+			this.label1.Size = new System.Drawing.Size(172, 21);
 			this.label1.TabIndex = 4;
-			this.label1.Text = "1.2 обновление интерфейса!";
+			this.label1.Text = "1.2.0.1 обновление интерфейса!";
 			this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			// 
 			// Menu

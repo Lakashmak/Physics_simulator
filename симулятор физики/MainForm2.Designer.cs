@@ -37,12 +37,13 @@ namespace симулятор_физики
 		int textBox2Rigth;
 		int textBox3Rigth;
 		int button3Rigth;
-		
-		/// <summary>
-		/// Disposes resources used by the form.
-		/// </summary>
-		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
-		protected override void Dispose(bool disposing)
+        int button4Rigth;
+
+        /// <summary>
+        /// Disposes resources used by the form.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
 		{
 			if (disposing) 
 			{
@@ -61,153 +62,162 @@ namespace симулятор_физики
 		/// </summary>
 		private void InitializeComponent()
 		{
-			this.components = new System.ComponentModel.Container();
-			this.pictureBox1 = new System.Windows.Forms.PictureBox();
-			this.timer1 = new System.Windows.Forms.Timer(this.components);
-			this.label1 = new System.Windows.Forms.Label();
-			this.textBox1 = new System.Windows.Forms.TextBox();
-			this.label2 = new System.Windows.Forms.Label();
-			this.button1 = new System.Windows.Forms.Button();
-			this.button2 = new System.Windows.Forms.Button();
-			this.label3 = new System.Windows.Forms.Label();
-			this.label4 = new System.Windows.Forms.Label();
-			this.textBox2 = new System.Windows.Forms.TextBox();
-			this.textBox3 = new System.Windows.Forms.TextBox();
-			this.timer2 = new System.Windows.Forms.Timer(this.components);
-			this.button3 = new System.Windows.Forms.Button();
-			((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
-			this.SuspendLayout();
-			// 
-			// pictureBox1
-			// 
-			this.pictureBox1.Location = new System.Drawing.Point(0, 0);
-			this.pictureBox1.Name = "pictureBox1";
-			this.pictureBox1.Size = new System.Drawing.Size(10000, 10000);
-			this.pictureBox1.TabIndex = 0;
-			this.pictureBox1.TabStop = false;
-			this.pictureBox1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.PictureBox1MouseClick);
-			// 
-			// timer1
-			// 
-			this.timer1.Interval = 1;
-			this.timer1.Tick += new System.EventHandler(this.Timer1Tick);
-			// 
-			// label1
-			// 
-			this.label1.Location = new System.Drawing.Point(1053, 9);
-			this.label1.Name = "label1";
-			this.label1.Size = new System.Drawing.Size(160, 23);
-			this.label1.TabIndex = 1;
-			this.label1.Text = "Количество клеток:";
-			// 
-			// textBox1
-			// 
-			this.textBox1.Location = new System.Drawing.Point(1142, 31);
-			this.textBox1.Multiline = true;
-			this.textBox1.Name = "textBox1";
-			this.textBox1.Size = new System.Drawing.Size(44, 21);
-			this.textBox1.TabIndex = 2;
-			this.textBox1.Text = "10";
-			// 
-			// label2
-			// 
-			this.label2.Location = new System.Drawing.Point(1053, 32);
-			this.label2.Name = "label2";
-			this.label2.Size = new System.Drawing.Size(87, 22);
-			this.label2.TabIndex = 3;
-			this.label2.Text = "размер клеток:";
-			// 
-			// button1
-			// 
-			this.button1.Location = new System.Drawing.Point(1053, 57);
-			this.button1.Name = "button1";
-			this.button1.Size = new System.Drawing.Size(149, 23);
-			this.button1.TabIndex = 4;
-			this.button1.Text = "задать размер / очистить";
-			this.button1.UseVisualStyleBackColor = true;
-			this.button1.Click += new System.EventHandler(this.Button1Click);
-			// 
-			// button2
-			// 
-			this.button2.Location = new System.Drawing.Point(1053, 86);
-			this.button2.Name = "button2";
-			this.button2.Size = new System.Drawing.Size(75, 23);
-			this.button2.TabIndex = 5;
-			this.button2.Text = "пауза";
-			this.button2.UseVisualStyleBackColor = true;
-			this.button2.Click += new System.EventHandler(this.Button2Click);
-			// 
-			// label3
-			// 
-			this.label3.Location = new System.Drawing.Point(1053, 112);
-			this.label3.Name = "label3";
-			this.label3.Size = new System.Drawing.Size(102, 18);
-			this.label3.TabIndex = 6;
-			this.label3.Text = "фазовая высота";
-			// 
-			// label4
-			// 
-			this.label4.Location = new System.Drawing.Point(1053, 154);
-			this.label4.Name = "label4";
-			this.label4.Size = new System.Drawing.Size(111, 18);
-			this.label4.TabIndex = 7;
-			this.label4.Text = "фазовая скорость";
-			// 
-			// textBox2
-			// 
-			this.textBox2.Location = new System.Drawing.Point(1055, 131);
-			this.textBox2.Multiline = true;
-			this.textBox2.Name = "textBox2";
-			this.textBox2.Size = new System.Drawing.Size(100, 20);
-			this.textBox2.TabIndex = 8;
-			this.textBox2.Text = "100";
-			// 
-			// textBox3
-			// 
-			this.textBox3.Location = new System.Drawing.Point(1055, 175);
-			this.textBox3.Multiline = true;
-			this.textBox3.Name = "textBox3";
-			this.textBox3.Size = new System.Drawing.Size(100, 20);
-			this.textBox3.TabIndex = 9;
-			this.textBox3.Text = "0";
-			// 
-			// timer2
-			// 
-			this.timer2.Interval = 1;
-			this.timer2.Tick += new System.EventHandler(this.Timer2Tick);
-			// 
-			// button3
-			// 
-			this.button3.Location = new System.Drawing.Point(1053, 201);
-			this.button3.Name = "button3";
-			this.button3.Size = new System.Drawing.Size(75, 23);
-			this.button3.TabIndex = 10;
-			this.button3.Text = "сетка";
-			this.button3.UseVisualStyleBackColor = true;
-			this.button3.Click += new System.EventHandler(this.Button3Click);
-			// 
-			// MainForm2
-			// 
-			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
-			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-			this.ClientSize = new System.Drawing.Size(1225, 576);
-			this.Controls.Add(this.button3);
-			this.Controls.Add(this.textBox3);
-			this.Controls.Add(this.textBox2);
-			this.Controls.Add(this.label4);
-			this.Controls.Add(this.label3);
-			this.Controls.Add(this.button2);
-			this.Controls.Add(this.button1);
-			this.Controls.Add(this.label2);
-			this.Controls.Add(this.textBox1);
-			this.Controls.Add(this.label1);
-			this.Controls.Add(this.pictureBox1);
-			this.Name = "MainForm2";
-			this.ShowIcon = false;
-			this.Text = "Симулятор волн";
-			((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
-			this.ResumeLayout(false);
-			this.PerformLayout();
+            this.components = new System.ComponentModel.Container();
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            this.timer1 = new System.Windows.Forms.Timer(this.components);
+            this.label1 = new System.Windows.Forms.Label();
+            this.textBox1 = new System.Windows.Forms.TextBox();
+            this.label2 = new System.Windows.Forms.Label();
+            this.button1 = new System.Windows.Forms.Button();
+            this.button2 = new System.Windows.Forms.Button();
+            this.label3 = new System.Windows.Forms.Label();
+            this.label4 = new System.Windows.Forms.Label();
+            this.textBox2 = new System.Windows.Forms.TextBox();
+            this.textBox3 = new System.Windows.Forms.TextBox();
+            this.timer2 = new System.Windows.Forms.Timer(this.components);
+            this.button3 = new System.Windows.Forms.Button();
+            this.button4 = new System.Windows.Forms.Button();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
+            this.SuspendLayout();
+            // 
+            // pictureBox1
+            // 
+            this.pictureBox1.Location = new System.Drawing.Point(0, 0);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(10000, 10000);
+            this.pictureBox1.TabIndex = 0;
+            this.pictureBox1.TabStop = false;
+            this.pictureBox1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.PictureBox1MouseClick);
+            // 
+            // timer1
+            // 
+            this.timer1.Interval = 1;
+            this.timer1.Tick += new System.EventHandler(this.Timer1Tick);
+            // 
+            // label1
+            // 
+            this.label1.Location = new System.Drawing.Point(1053, 9);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(160, 23);
+            this.label1.TabIndex = 1;
+            this.label1.Text = "Количество клеток:";
+            // 
+            // textBox1
+            // 
+            this.textBox1.Location = new System.Drawing.Point(1142, 31);
+            this.textBox1.Name = "textBox1";
+            this.textBox1.Size = new System.Drawing.Size(44, 20);
+            this.textBox1.TabIndex = 2;
+            this.textBox1.Text = "10";
+            // 
+            // label2
+            // 
+            this.label2.Location = new System.Drawing.Point(1053, 32);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(87, 22);
+            this.label2.TabIndex = 3;
+            this.label2.Text = "размер клеток:";
+            // 
+            // button1
+            // 
+            this.button1.Location = new System.Drawing.Point(1053, 57);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(149, 23);
+            this.button1.TabIndex = 4;
+            this.button1.Text = "задать размер / очистить";
+            this.button1.UseVisualStyleBackColor = true;
+            this.button1.Click += new System.EventHandler(this.Button1Click);
+            // 
+            // button2
+            // 
+            this.button2.Location = new System.Drawing.Point(1053, 86);
+            this.button2.Name = "button2";
+            this.button2.Size = new System.Drawing.Size(75, 23);
+            this.button2.TabIndex = 5;
+            this.button2.Text = "пауза";
+            this.button2.UseVisualStyleBackColor = true;
+            this.button2.Click += new System.EventHandler(this.Button2Click);
+            // 
+            // label3
+            // 
+            this.label3.Location = new System.Drawing.Point(1053, 112);
+            this.label3.Name = "label3";
+            this.label3.Size = new System.Drawing.Size(102, 18);
+            this.label3.TabIndex = 6;
+            this.label3.Text = "фазовая высота";
+            // 
+            // label4
+            // 
+            this.label4.Location = new System.Drawing.Point(1053, 154);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(111, 18);
+            this.label4.TabIndex = 7;
+            this.label4.Text = "фазовая скорость";
+            // 
+            // textBox2
+            // 
+            this.textBox2.Location = new System.Drawing.Point(1055, 131);
+            this.textBox2.Name = "textBox2";
+            this.textBox2.Size = new System.Drawing.Size(100, 20);
+            this.textBox2.TabIndex = 8;
+            this.textBox2.Text = "100";
+            // 
+            // textBox3
+            // 
+            this.textBox3.Location = new System.Drawing.Point(1055, 175);
+            this.textBox3.Name = "textBox3";
+            this.textBox3.Size = new System.Drawing.Size(100, 20);
+            this.textBox3.TabIndex = 9;
+            this.textBox3.Text = "0";
+            // 
+            // timer2
+            // 
+            this.timer2.Interval = 1;
+            this.timer2.Tick += new System.EventHandler(this.Timer2Tick);
+            // 
+            // button3
+            // 
+            this.button3.Location = new System.Drawing.Point(1053, 201);
+            this.button3.Name = "button3";
+            this.button3.Size = new System.Drawing.Size(75, 23);
+            this.button3.TabIndex = 10;
+            this.button3.Text = "сетка";
+            this.button3.UseVisualStyleBackColor = true;
+            this.button3.Click += new System.EventHandler(this.Button3Click);
+            // 
+            // button4
+            // 
+            this.button4.Location = new System.Drawing.Point(1127, 201);
+            this.button4.Name = "button4";
+            this.button4.Size = new System.Drawing.Size(75, 23);
+            this.button4.TabIndex = 11;
+            this.button4.Text = "режим";
+            this.button4.UseVisualStyleBackColor = true;
+            this.button4.Click += new System.EventHandler(this.button4_Click);
+            // 
+            // MainForm2
+            // 
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.ClientSize = new System.Drawing.Size(1225, 576);
+            this.Controls.Add(this.button4);
+            this.Controls.Add(this.button3);
+            this.Controls.Add(this.textBox3);
+            this.Controls.Add(this.textBox2);
+            this.Controls.Add(this.label4);
+            this.Controls.Add(this.label3);
+            this.Controls.Add(this.button2);
+            this.Controls.Add(this.button1);
+            this.Controls.Add(this.label2);
+            this.Controls.Add(this.textBox1);
+            this.Controls.Add(this.label1);
+            this.Controls.Add(this.pictureBox1);
+            this.Name = "MainForm2";
+            this.ShowIcon = false;
+            this.Text = "Симулятор волн";
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
+            this.ResumeLayout(false);
+            this.PerformLayout();
 
 		}
 		void InitializeComponent2()
@@ -222,7 +232,8 @@ namespace симулятор_физики
 			textBox2Rigth = this.Width - textBox2.Left;
 			textBox3Rigth = this.Width - textBox3.Left;
 			button3Rigth = this.Width - button3.Left;
-		}
+            button4Rigth = this.Width - button4.Left;
+        }
 		
 		void Сдвиг()
 		{
@@ -236,8 +247,11 @@ namespace симулятор_физики
 			textBox2.Left = this.Width - textBox2Rigth;
 			textBox3.Left = this.Width - textBox3Rigth;
 			button3.Left = this.Width - button3Rigth;
-			pictureBox1.Width = (this.Width - 195) - ((this.Width - 195) % SizeCell);
+            button4.Left = this.Width - button4Rigth;
+            pictureBox1.Width = (this.Width - 195) - ((this.Width - 195) % SizeCell);
 			pictureBox1.Height = (this.Height - 39) - ((this.Height - 39) % SizeCell);
 		}
-	}
+
+        private System.Windows.Forms.Button button4;
+    }
 }
