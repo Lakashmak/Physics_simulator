@@ -27,5 +27,10 @@ namespace симулятор_физики
 			MainForm2 play = new MainForm2();
 			play.Show();
 		}
-	}
+        void button4_Click(object sender, EventArgs e)
+        {
+			MainForm3 play = new MainForm3();
+			play.Show();
+		}
+    }
 }

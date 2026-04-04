@@ -53,10 +53,11 @@ namespace симулятор_физики
 						d-=pictureBox1.Width/SizeCell;
 						if(d < 0)d+=(pictureBox1.Width/SizeCell)*(pictureBox1.Height/SizeCell);
 					}
-					list[n].speedZ += (list[w].z-list[n].z)/10;
-					list[n].speedZ += (list[a].z-list[n].z)/10;
-					list[n].speedZ += (list[s].z-list[n].z)/10;
-					list[n].speedZ += (list[d].z-list[n].z)/10;
+					int k = 4;
+					list[n].speedZ += (list[w].z-list[n].z)/k;
+					list[n].speedZ += (list[a].z-list[n].z)/k;
+					list[n].speedZ += (list[s].z-list[n].z)/k;
+					list[n].speedZ += (list[d].z-list[n].z)/k;
 					list[n].Dz = (list[w].z-list[n].z)/100;
 					list[n].Dz += (list[a].z-list[n].z)/100;
 					list[n].Dz += (list[s].z-list[n].z)/100;

@@ -1,21 +1,10 @@
-﻿/*
- * Created by SharpDevelop.
- * User: Microsoft
- * Date: 15.07.2019
- * Time: 21:00
- * 
- * To change this template use Tools | Options | Coding | Edit Standard Headers.
- */
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
 namespace симулятор_физики
 {
-	/// <summary>
-	/// Description of частица.
-	/// </summary>
 	public class частица
 	{
 		public double x; //местоположение по горизантали
@@ -44,6 +33,8 @@ namespace симулятор_физики
 			this.gr=gr;
 			this.x=x;
 			this.y=y;
+			this.x1=x;
+			this.y1=y;
 			this.speedX=speedX;
 			this.speedY=speedY;
 			this.repulsion=repulsion;
@@ -65,6 +56,8 @@ namespace симулятор_физики
 			this.gr=gr;
 			this.x=x;
 			this.y=y;
+			this.x1=x;
+			this.y1=y;
 			this.speedX=speedX;
 			this.speedY=speedY;
 			this.repulsion=repulsion;
@@ -91,7 +84,7 @@ namespace симулятор_физики
 				{
 					if(diameter == 10 || diameter == 2)
 					{
-						area = new RectangleF(Convert.ToInt32(x)-(diameter/2),Convert.ToInt32(y)-(diameter/2),diameter,diameter);
+						area = new RectangleF((float)(x)- (float)(diameter/2), (float)(y)- (float)(diameter/2), diameter, diameter);
 						gr.FillEllipse(color.Brush,area);
 						area = new RectangleF(Convert.ToInt32(x+W)-(diameter/2),Convert.ToInt32(y)-(diameter/2),diameter,diameter);
 						gr.FillEllipse(color.Brush,area);
@@ -100,6 +93,14 @@ namespace симулятор_физики
 						area = new RectangleF(Convert.ToInt32(x)-(diameter/2),Convert.ToInt32(y+H)-(diameter/2),diameter,diameter);
 						gr.FillEllipse(color.Brush,area);
 						area = new RectangleF(Convert.ToInt32(x)-(diameter/2),Convert.ToInt32(y-H)-(diameter/2),diameter,diameter);
+						gr.FillEllipse(color.Brush,area);
+						area = new RectangleF(Convert.ToInt32(x+W)-(diameter/2),Convert.ToInt32(y+H)-(diameter/2),diameter,diameter);
+						gr.FillEllipse(color.Brush,area);
+						area = new RectangleF(Convert.ToInt32(x+W)-(diameter/2),Convert.ToInt32(y-H)-(diameter/2),diameter,diameter);
+						gr.FillEllipse(color.Brush,area);
+						area = new RectangleF(Convert.ToInt32(x-W)-(diameter/2),Convert.ToInt32(y+H)-(diameter/2),diameter,diameter);
+						gr.FillEllipse(color.Brush,area);
+						area = new RectangleF(Convert.ToInt32(x-W)-(diameter/2),Convert.ToInt32(y-H)-(diameter/2),diameter,diameter);
 						gr.FillEllipse(color.Brush,area);
 					}
 					double Vec = Math.Pow(Math.Pow(speedX,2)+Math.Pow(speedY,2),1.0/2.0);
