@@ -192,7 +192,7 @@ namespace симулятор_физики
 			this.button2.Name = "button2";
 			this.button2.Size = new System.Drawing.Size(100, 23);
 			this.button2.TabIndex = 5;
-			this.button2.Text = "очистеть";
+			this.button2.Text = "очистить";
 			this.button2.UseVisualStyleBackColor = true;
 			this.button2.Click += new System.EventHandler(this.Button2Click);
 			// 
@@ -364,7 +364,7 @@ namespace симулятор_физики
 			this.button6.Name = "button6";
 			this.button6.Size = new System.Drawing.Size(102, 23);
 			this.button6.TabIndex = 16;
-			this.button6.Text = "объеденять";
+			this.button6.Text = "объединять";
 			this.button6.UseVisualStyleBackColor = true;
 			this.button6.Click += new System.EventHandler(this.Button6Click);
 			// 
@@ -403,7 +403,7 @@ namespace симулятор_физики
 			this.button9.Name = "button9";
 			this.button9.Size = new System.Drawing.Size(102, 23);
 			this.button9.TabIndex = 20;
-			this.button9.Text = "хронить заряд";
+			this.button9.Text = "хранить заряд";
 			this.button9.UseVisualStyleBackColor = true;
 			this.button9.Click += new System.EventHandler(this.Button9Click);
 			// 
@@ -434,7 +434,7 @@ namespace симулятор_физики
 			this.button12.Name = "button12";
 			this.button12.Size = new System.Drawing.Size(102, 23);
 			this.button12.TabIndex = 23;
-			this.button12.Text = "отоброжать поля";
+			this.button12.Text = "отображать поля";
 			this.button12.UseVisualStyleBackColor = true;
 			this.button12.Click += new System.EventHandler(this.Button12Click);
 			// 
@@ -484,7 +484,7 @@ namespace симулятор_физики
 			this.button15.Name = "button15";
 			this.button15.Size = new System.Drawing.Size(102, 23);
 			this.button15.TabIndex = 28;
-			this.button15.Text = "края: отрожать";
+			this.button15.Text = "края: отражать";
 			this.button15.UseVisualStyleBackColor = true;
 			this.button15.Click += new System.EventHandler(this.Button15Click);
 			// 
@@ -625,7 +625,7 @@ namespace симулятор_физики
 			this.button23.Name = "button23";
 			this.button23.Size = new System.Drawing.Size(102, 23);
 			this.button23.TabIndex = 40;
-			this.button23.Text = "ускорение времяни";
+			this.button23.Text = "ускорение времени";
 			this.button23.UseVisualStyleBackColor = true;
 			this.button23.Click += new System.EventHandler(this.Button23Click);
 			// 

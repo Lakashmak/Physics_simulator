@@ -22,60 +22,60 @@ namespace симулятор_физики
 		public double y;
 		public double x1;
 		public double y1;
-		public double скоростьX;
-		public double скоростьY;
-		public double масса;
-		public double заряд;
-		public double время;
-		public bool упругость;
-		public bool скоросветность;
-		public double энергия;
-		public int диаметор;
+		public double speedX;
+		public double speedY;
+		public double mass;
+		public double charge;
+		public double time;
+		public bool springiness;
+		public bool speedLight;
+		public double energy;
+		public int diameter;
 		public int В;
 		public int d;
-		public Pen цвет;
+		public Pen color;
 		public Graphics gr;
-		public RectangleF облость;
+		public RectangleF area;
 
 
-		public частица(Graphics gr, double x, double y, double скоростьX, double скоростьY, double масса, double заряд, double время, int диаметор, bool упругость, bool скоросветность, int В)
+		public частица(Graphics gr, double x, double y, double speedX, double speedY, double mass, double charge, double time, int diameter, bool springiness, bool speedLight, int В)
 		{
 			this.gr=gr;
 			this.x=x;
 			this.y=y;
-			this.скоростьX=скоростьX;
-			this.скоростьY=скоростьY;
-			this.масса=масса;
-			this.заряд=заряд;
-			this.время=время;
-			this.упругость=упругость;
-			this.скоросветность=скоросветность;
-			this.диаметор=диаметор;
+			this.speedX=speedX;
+			this.speedY=speedY;
+			this.mass=mass;
+			this.charge=charge;
+			this.time=time;
+			this.springiness=springiness;
+			this.speedLight=speedLight;
+			this.diameter=diameter;
 			this.В=В;
-			энергия = 0;
+			energy = 0;
 			d = 0;
-			цвет = new Pen(Color.White);
-			Цвет();
+			color = new Pen(Color.White);
+			ColorDef();
 		}
 		
-		public частица(Graphics gr, double x, double y, double скоростьX, double скоростьY, double масса, double заряд, double время, int диаметор, double энергия, bool упругость, bool скоросветность, int В)
+		public частица(Graphics gr, double x, double y, double speedX, double speedY, double mass, double charge, double time, int diameter, double energy, bool springiness, bool speedLight, int В)
 		{
 			this.gr=gr;
 			this.x=x;
 			this.y=y;
-			this.скоростьX=скоростьX;
-			this.скоростьY=скоростьY;
-			this.масса=масса;
-			this.заряд=заряд;
-			this.время=время;
-			this.упругость=упругость;
-			this.скоросветность=скоросветность;
-			this.диаметор=диаметор;
-			this.энергия=энергия;
+			this.speedX=speedX;
+			this.speedY=speedY;
+			this.mass=mass;
+			this.charge=charge;
+			this.time=time;
+			this.springiness=springiness;
+			this.speedLight=speedLight;
+			this.diameter=diameter;
+			this.energy=energy;
 			this.В=В;
 			d = 0;
-			цвет = new Pen(Color.White);
-			Цвет();
+			color = new Pen(Color.White);
+			ColorDef();
 		}
 		
 		public void Draw(int H, int W)
@@ -86,52 +86,52 @@ namespace симулятор_физики
 			{
 				if(y < 0 || y >= 0 )
 				{
-					if(диаметор == 10 || диаметор == 2)
+					if(diameter == 10 || diameter == 2)
 					{
-						облость = new RectangleF(Convert.ToInt32(x)-(диаметор/2),Convert.ToInt32(y)-(диаметор/2),диаметор,диаметор);
-						gr.FillEllipse(цвет.Brush,облость);
-						облость = new RectangleF(Convert.ToInt32(x+W)-(диаметор/2),Convert.ToInt32(y)-(диаметор/2),диаметор,диаметор);
-						gr.FillEllipse(цвет.Brush,облость);
-						облость = new RectangleF(Convert.ToInt32(x-W)-(диаметор/2),Convert.ToInt32(y)-(диаметор/2),диаметор,диаметор);
-						gr.FillEllipse(цвет.Brush,облость);
-						облость = new RectangleF(Convert.ToInt32(x)-(диаметор/2),Convert.ToInt32(y+H)-(диаметор/2),диаметор,диаметор);
-						gr.FillEllipse(цвет.Brush,облость);
-						облость = new RectangleF(Convert.ToInt32(x)-(диаметор/2),Convert.ToInt32(y-H)-(диаметор/2),диаметор,диаметор);
-						gr.FillEllipse(цвет.Brush,облость);
+						area = new RectangleF(Convert.ToInt32(x)-(diameter/2),Convert.ToInt32(y)-(diameter/2),diameter,diameter);
+						gr.FillEllipse(color.Brush,area);
+						area = new RectangleF(Convert.ToInt32(x+W)-(diameter/2),Convert.ToInt32(y)-(diameter/2),diameter,diameter);
+						gr.FillEllipse(color.Brush,area);
+						area = new RectangleF(Convert.ToInt32(x-W)-(diameter/2),Convert.ToInt32(y)-(diameter/2),diameter,diameter);
+						gr.FillEllipse(color.Brush,area);
+						area = new RectangleF(Convert.ToInt32(x)-(diameter/2),Convert.ToInt32(y+H)-(diameter/2),diameter,diameter);
+						gr.FillEllipse(color.Brush,area);
+						area = new RectangleF(Convert.ToInt32(x)-(diameter/2),Convert.ToInt32(y-H)-(diameter/2),diameter,diameter);
+						gr.FillEllipse(color.Brush,area);
 					}
-					double Vec = Math.Pow(Math.Pow(скоростьX,2)+Math.Pow(скоростьY,2),1.0/2.0);
+					double Vec = Math.Pow(Math.Pow(speedX,2)+Math.Pow(speedY,2),1.0/2.0);
 					double l = Math.Pow(Math.Pow(W,2)+Math.Pow(H,2),1.0/2.0)/8;
-					if(диаметор == 5 && Vec <= l)
+					if(diameter == 5 && Vec <= l)
 					{
-						gr.DrawLine(цвет,Convert.ToInt32(x1),Convert.ToInt32(y1),Convert.ToInt32(x),Convert.ToInt32(y));
+						gr.DrawLine(color,Convert.ToInt32(x1),Convert.ToInt32(y1),Convert.ToInt32(x),Convert.ToInt32(y));
 					}
 				}
 				else
 				{
 					x = 0;
 					y = 0;
-					скоростьX = 0;
-					скоростьY = 0;
+					speedX = 0;
+					speedY = 0;
 				}
 			}
 			else
 			{
 				x = 0;
 				y = 0;
-				скоростьX = 0;
-				скоростьY = 0;
+				speedX = 0;
+				speedY = 0;
 			}
 		}
 		
-		public void Движ(double c,double ускорение)
+		public void Move(double c,double ускорение)
 		{
-			скоростьX*=ускорение;
-			скоростьY*=ускорение;
-			if(диаметор != 2)
+			speedX*=ускорение;
+			speedY*=ускорение;
+			if(diameter != 2)
 			{
-				if(!скоросветность && c > 0)
+				if(!speedLight && c > 0)
 				{
-					if(диаметор == 5)
+					if(diameter == 5)
 					{
 						if (d == 0)d = 1;
 						if (d == 1)d = 2;
@@ -140,102 +140,102 @@ namespace симулятор_физики
 						y1=y;
 						c=10;
 					}
-					double Vec = Math.Pow(Math.Pow(скоростьX,2)+Math.Pow(скоростьY,2),1.0/2.0);
+					double Vec = Math.Pow(Math.Pow(speedX,2)+Math.Pow(speedY,2),1.0/2.0);
 					double V = (Vec*c)/(Vec+c);
-					double Vx = скоростьX/Vec;
-					double Vy = скоростьY/Vec;
+					double Vx = speedX/Vec;
+					double Vy = speedY/Vec;
 					if(Vec != 0)
 					{
 						x+=V*Vx;
 						y+=V*Vy;
 					}
 				}
-				if(!скоросветность && c < 0)
+				if(!speedLight && c < 0)
 				{
-					if(диаметор == 5)
+					if(diameter == 5)
 					{
 						x1=x;
 						y1=y;
 						c=10;
 					}
-					double Vec = Math.Pow(Math.Pow(скоростьX,2)+Math.Pow(скоростьY,2),1.0/2.0);
+					double Vec = Math.Pow(Math.Pow(speedX,2)+Math.Pow(speedY,2),1.0/2.0);
 					double V = (Vec*c)/(Vec-c);
-					double Vx = скоростьX/Vec;
-					double Vy = скоростьY/Vec;
+					double Vx = speedX/Vec;
+					double Vy = speedY/Vec;
 					if(Vec != 0)
 					{
 						x+=V*Vx;
 						y+=V*Vy;
 					}
 				}
-				if(скоросветность && c != 0)
+				if(speedLight && c != 0)
 				{
-					x+=скоростьX*В;
-					y+=скоростьY*В;
+					x+=speedX*В;
+					y+=speedY*В;
 				}
 			}
-			время-=1;
+			time-=1;
 		}
 		
-		public void Цвет()
+		public void ColorDef()
 		{
-			if(масса == 0)
+			if(mass == 0)
 			{
-				if(заряд < 0.01 && заряд > -0.01)
+				if(charge < 0.01 && charge > -0.01)
 				{
-					цвет.Color = Color.FromArgb(255,255,255,255);
+					color.Color = Color.FromArgb(255,255,255,255);
 				}
-				if(заряд > 0.01)
+				if(charge > 0.01)
 				{
-					цвет.Color = Color.FromArgb(255,255,0,0);
+					color.Color = Color.FromArgb(255,255,0,0);
 				}
-				if(заряд < -0.01)
+				if(charge < -0.01)
 				{
-					цвет.Color = Color.FromArgb(255,0,255,127);
+					color.Color = Color.FromArgb(255,0,255,127);
 				}
 				
 			}
-			if(масса > 0)
+			if(mass > 0)
 			{
-				if(заряд < 0.01 && заряд > -0.01)
+				if(charge < 0.01 && charge > -0.01)
 				{
-					цвет.Color = Color.FromArgb(255,0,0,255);
+					color.Color = Color.FromArgb(255,0,0,255);
 				}
-				if(заряд > 0.01)
+				if(charge > 0.01)
 				{
-					цвет.Color = Color.FromArgb(255,255,0,255);
+					color.Color = Color.FromArgb(255,255,0,255);
 				}
-				if(заряд < -0.01)
+				if(charge < -0.01)
 				{
-					цвет.Color = Color.FromArgb(255,0,255,255);
+					color.Color = Color.FromArgb(255,0,255,255);
 				}
 			}
-			if(масса < 0)
+			if(mass < 0)
 			{
-				if(заряд < 0.01 && заряд > -0.01)
+				if(charge < 0.01 && charge > -0.01)
 				{
-					цвет.Color = Color.FromArgb(255,255,255,0);
+					color.Color = Color.FromArgb(255,255,255,0);
 				}
-				if(заряд > 0.01)
+				if(charge > 0.01)
 				{
-					цвет.Color = Color.FromArgb(255,255,127,0);
+					color.Color = Color.FromArgb(255,255,127,0);
 				}
-				if(заряд < -0.01)
+				if(charge < -0.01)
 				{
-					цвет.Color = Color.FromArgb(255,0,255,0);
+					color.Color = Color.FromArgb(255,0,255,0);
 				}
 			}
-			if(диаметор == 5)
+			if(diameter == 5)
 			{
-				if(масса == 0)
+				if(mass == 0)
 				{
-					цвет.Color = Color.FromArgb(255,0,191,127);
-					цвет.Width = 2;
+					color.Color = Color.FromArgb(255,0,191,127);
+					color.Width = 2;
 				}
-				if(заряд == 0)
+				if(charge == 0)
 				{
-					цвет.Color = Color.FromArgb(255,127,127,127);
-					цвет.Width = 2;
+					color.Color = Color.FromArgb(255,127,127,127);
+					color.Width = 2;
 				}
 			}
 		}

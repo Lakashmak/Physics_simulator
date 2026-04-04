@@ -9,19 +9,19 @@ namespace симулятор_физики
 	{
 		Graphics gr;
 		Bitmap bitmap;
-		Pen fon;
+		Pen background;
 		int SizeCell = 10;
 		bool pause = false;
-		bool сетка = false;
-		List<волна> список = new List<волна>();
+		bool grid = false;
+		List<волна> list = new List<волна>();
 		public MainForm2()
 		{
 			InitializeComponent();
 			InitializeComponent2();
-			fon = new Pen(Color.FromArgb(255,0,0,0));
+			background = new Pen(Color.FromArgb(255,0,0,0));
 			bitmap = new Bitmap(pictureBox1.Width,pictureBox1.Height);
 			gr = Graphics.FromImage(bitmap);
-			gr.Clear(fon.Color);
+			gr.Clear(background.Color);
 			pictureBox1.Image = bitmap;
 			Add();
 			timer1.Start();
@@ -38,7 +38,7 @@ namespace симулятор_физики
 					if(w < 0)w+=(pictureBox1.Width/SizeCell)*(pictureBox1.Height/SizeCell);
 					int a = n - 1;
 					if(a < 0)a+=(pictureBox1.Width/SizeCell)*(pictureBox1.Height/SizeCell);
-					if((список[a].x - список[n].x) > 2*SizeCell)
+					if((list[a].x - list[n].x) > 2*SizeCell)
 					{
 						a+=pictureBox1.Width/SizeCell;
 						if(a > (pictureBox1.Width/SizeCell)*(pictureBox1.Height/SizeCell))a-=(pictureBox1.Width/SizeCell)*(pictureBox1.Height/SizeCell);
@@ -47,24 +47,24 @@ namespace симулятор_физики
 					if(s > (pictureBox1.Width/SizeCell)*(pictureBox1.Height/SizeCell)-1)s-=(pictureBox1.Width/SizeCell)*(pictureBox1.Height/SizeCell);
 					int d = n + 1;
 					if(d > (pictureBox1.Width/SizeCell)*(pictureBox1.Height/SizeCell)-1)d-=(pictureBox1.Width/SizeCell)*(pictureBox1.Height/SizeCell);
-					if((список[n].x - список[d].x) > 2*SizeCell)
+					if((list[n].x - list[d].x) > 2*SizeCell)
 					{
 						d-=pictureBox1.Width/SizeCell;
 						if(d < 0)d+=(pictureBox1.Width/SizeCell)*(pictureBox1.Height/SizeCell);
 					}
-					список[n].скоростьZ += (список[w].z-список[n].z)/10;
-					список[n].скоростьZ += (список[a].z-список[n].z)/10;
-					список[n].скоростьZ += (список[s].z-список[n].z)/10;
-					список[n].скоростьZ += (список[d].z-список[n].z)/10;
-					список[n].Dz = (список[w].z-список[n].z)/100;
-					список[n].Dz += (список[a].z-список[n].z)/100;
-					список[n].Dz += (список[s].z-список[n].z)/100;
-					список[n].Dz += (список[d].z-список[n].z)/100;
+					list[n].speedZ += (list[w].z-list[n].z)/10;
+					list[n].speedZ += (list[a].z-list[n].z)/10;
+					list[n].speedZ += (list[s].z-list[n].z)/10;
+					list[n].speedZ += (list[d].z-list[n].z)/10;
+					list[n].Dz = (list[w].z-list[n].z)/100;
+					list[n].Dz += (list[a].z-list[n].z)/100;
+					list[n].Dz += (list[s].z-list[n].z)/100;
+					list[n].Dz += (list[d].z-list[n].z)/100;
 				}
 			}
-			foreach(волна ч1 in список)
+			foreach(волна ч1 in list)
 			{
-				ч1.Движ();
+				ч1.Move();
 			}
 			pictureBox1.Image = bitmap;
 		}
@@ -77,14 +77,14 @@ namespace симулятор_физики
 			{
 				for(int j = 0 ; j < pictureBox1.Width ; j += SizeCell)
 				{
-					список.Add(new волна(gr,j,i,SizeCell));
+					list.Add(new волна(gr,j,i,SizeCell));
 					n++;
 				}
 			}
 			label1.Text ="Колличество Клеток: "+n;
-			foreach(волна ч1 in список)
+			foreach(волна ч1 in list)
 			{
-				if(сетка)ч1.SizeCell = SizeCell - 1;
+				if(grid)ч1.SizeCell = SizeCell - 1;
 				else ч1.SizeCell = SizeCell;
 			}
 		}
@@ -93,14 +93,14 @@ namespace симулятор_физики
 			if(e.Button == System.Windows.Forms.MouseButtons.Left)
 			{
 				int n = Convert.ToInt32(Convert.ToDouble(e.X-e.X%SizeCell)/SizeCell) + pictureBox1.Width/SizeCell * Convert.ToInt32(Convert.ToDouble(e.Y-e.Y%SizeCell)/SizeCell);
-				список[n].z=2550 * Convert.ToDouble(textBox2.Text);
-				список[n].скоростьZ=2550 * Convert.ToDouble(textBox3.Text);
+				list[n].z=2550 * Convert.ToDouble(textBox2.Text);
+				list[n].speedZ=2550 * Convert.ToDouble(textBox3.Text);
 			}
 		}
 		void Button1Click(object sender, EventArgs e)
 		{
 			SizeCell = Convert.ToInt32(textBox1.Text);
-			список.Clear();
+			list.Clear();
 			Add();
 		}
 		void Button2Click(object sender, EventArgs e)
@@ -119,7 +119,7 @@ namespace симулятор_физики
 		}
 		void Timer2Tick(object sender, EventArgs e)
 		{
-			foreach(волна ч1 in список)
+			foreach(волна ч1 in list)
 			{
 				ч1.Draw();
 			}
@@ -127,13 +127,13 @@ namespace симулятор_физики
 		}
 		void Button3Click(object sender, EventArgs e)
 		{
-			сетка = !сетка;
-			foreach(волна ч1 in список)
+			grid = !grid;
+			foreach(волна ч1 in list)
 			{
-				if(сетка)ч1.SizeCell = SizeCell - 1;
+				if(grid)ч1.SizeCell = SizeCell - 1;
 				else ч1.SizeCell = SizeCell;
 			}
-			gr.Clear(fon.Color);
+			gr.Clear(background.Color);
 		}
 	}
 }

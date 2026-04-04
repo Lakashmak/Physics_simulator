@@ -87,12 +87,12 @@ namespace симулятор_физики
 			// 
 			// label1
 			// 
-			this.label1.Location = new System.Drawing.Point(259, 173);
+			this.label1.Location = new System.Drawing.Point(256, 173);
 			this.label1.Name = "label1";
-			this.label1.Size = new System.Drawing.Size(183, 21);
+			this.label1.Size = new System.Drawing.Size(186, 21);
 			this.label1.TabIndex = 4;
-			this.label1.Text = "1.1   обновление симулятора волн";
-			this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+			this.label1.Text = "1.1.1 исправлены опечатки!";
+			this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
 			// 
 			// Menu
 			// 
